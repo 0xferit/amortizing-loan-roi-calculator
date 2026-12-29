@@ -11,7 +11,7 @@
   <header>
     <h1>How good or bad is this loan?</h1>
     <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you.</p>
-    <p>Every amount is marked as <strong>today's value</strong> (present value, on the day you borrow) or <strong>value when paid</strong> (the amount you actually hand over on that date).</p>
+    <p>Every amount is marked as <strong>today's value</strong> (present value, on the day you borrow) or <strong>value when paid</strong> (the amount you actually hand over on that date). <a href="#methodology">See how it is worked out</a></p>
   </header>
 
   <main>
@@ -91,12 +91,82 @@
         </table>
       </div>
     </details>
-    <details>
-      <summary>How this is worked out</summary>
-      <p>The loan is an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank" rel="noopener noreferrer">amortizing loan</a>: every payment is the same size, and each covers the interest due plus part of the debt. The first payment falls one period after you borrow.</p>
-      <p>Each payment is converted to today's value by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent. Your benefit is the lender's loss, and your damage is the lender's gain.</p>
-      <p>With yearly rates, interest is divided by 12, as lenders usually quote it, and inflation is compounded monthly so that it adds up to the yearly figure. Fees, taxes and what you could earn on the money are left out.</p>
-    </details>
+    <section id="methodology">
+      <h2>Methodology</h2>
+      <p>The question is what your repayments are really worth. Money paid later buys less than money today, so each payment is converted to today's value, and the total is compared with the amount you receive. Below is every step, worked through with the loan you entered.</p>
+      <p class="note">Figures are shown rounded but calculated in full precision, so redoing a step by hand can differ slightly in the last digits.</p>
+
+      <h3>The calculation, step by step</h3>
+      <ol class="steps">
+        <li>
+          <h4>Find the rates for one payment period</h4>
+          <p id="m-rates-why"></p>
+          <p class="formula" id="m-interest"></p>
+          <p class="formula" id="m-inflation"></p>
+        </li>
+        <li>
+          <h4>Find the size of each payment</h4>
+          <p>This is an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank" rel="noopener noreferrer">amortizing loan</a>: every payment is the same size and covers the interest due plus part of the debt, so that the last one clears it. This is the standard formula for such loans.<sup><a href="#source-1" aria-label="Source 1">1</a></sup></p>
+          <p class="formula">payment = amount × interest ÷ (1 − (1 + interest)<sup>−number of payments</sup>)</p>
+          <p class="formula" id="m-payment"></p>
+        </li>
+        <li>
+          <h4>Convert each payment to today's value</h4>
+          <p>A payment is divided by (1 + inflation) once for every period until it is due. The later the payment, the less it is worth today.<sup><a href="#source-2" aria-label="Source 2">2</a></sup></p>
+          <p class="formula">today's value = payment ÷ (1 + inflation)<sup>payment number</sup></p>
+          <p class="formula" id="m-first"></p>
+          <p class="formula" id="m-last"></p>
+        </li>
+        <li>
+          <h4>Add them up and compare with what you receive</h4>
+          <p>If your repayments are worth less than the amount you receive, the difference is your benefit. If they are worth more, it is your damage. The lender's return on investment (ROI) is the same difference seen from the other side.</p>
+          <p class="formula" id="m-sum"></p>
+          <p class="formula" id="m-gain"></p>
+          <p class="formula" id="m-roi"></p>
+        </li>
+        <li>
+          <h4>Find the break-even inflation</h4>
+          <p>When inflation per period equals interest per period, the two cancel out exactly. Above that rate, inflation works for you. Below it, the loan costs you.<sup><a href="#source-3" aria-label="Source 3">3</a></sup></p>
+          <p class="formula" id="m-even"></p>
+        </li>
+      </ol>
+
+      <h3>Checks you can see</h3>
+      <p>These run in your browser each time the numbers change.</p>
+      <div class="scroll full">
+        <table class="checks">
+          <thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">This calculator</th><th scope="col">Result</th></tr></thead>
+          <tbody id="checks"></tbody>
+        </table>
+      </div>
+      <p>The <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/calc.js" target="_blank" rel="noopener noreferrer">calculation code</a> and its <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/test/calc.test.js" target="_blank" rel="noopener noreferrer">automated tests</a> are public. If you find a mistake, please <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/issues" target="_blank" rel="noopener noreferrer">report it</a>.</p>
+
+      <h3>What it assumes</h3>
+      <ul>
+        <li>The interest rate and the payment stay fixed for the whole loan.</li>
+        <li>The first payment is due one period after you borrow, and all periods are equally long.</li>
+        <li>Every payment is made in full and on time, with nothing repaid early.</li>
+        <li>Inflation runs at the rate you enter for the whole loan. Nobody knows it in advance, so treat the result as "what if" and use the comparison above to see how much depends on it.</li>
+        <li>Payments are not rounded. A real lender rounds to the cent, which can change the last payment slightly.</li>
+      </ul>
+
+      <h3>What it leaves out</h3>
+      <ul>
+        <li><strong>Fees and compulsory insurance</strong> make the loan worse than shown.</li>
+        <li><strong>Tax relief on interest</strong>, where you can claim it, makes the loan better than shown.</li>
+        <li><strong>Your income.</strong> Inflation eases the burden only if what you earn, or what you bought with the loan, keeps up with prices. If your pay stands still, the payments do not get easier.</li>
+        <li><strong>What else you could do with the money.</strong> Payments are converted using inflation alone, not the return you could earn by investing.</li>
+      </ul>
+      <p>This is a calculation, not financial advice. Check the figures in your loan offer before you decide.</p>
+
+      <h3>Sources</h3>
+      <ol class="sources">
+        <li id="source-1">OpenStax, <cite>Principles of Finance</cite>, <a href="https://openstax.org/books/principles-finance/pages/8-3-loan-amortization" target="_blank" rel="noopener noreferrer">8.3 Loan Amortization</a>. The payment formula, dividing the yearly rate by the number of periods, and the two published examples in the checks.</li>
+        <li id="source-2">Federal Reserve Bank of St. Louis, <a href="https://www.stlouisfed.org/publications/regional-economist/2022/aug/impact-inflation-wealth-transfer-effect" target="_blank" rel="noopener noreferrer">The Impact of Inflation's Wealth Transfer Effect</a> (2022). Why inflation lowers the real value of debt and helps borrowers.</li>
+        <li id="source-3">Saylor Academy, <cite>Macroeconomics: Theory Through Applications</cite>, <a href="https://saylordotorg.github.io/text_macroeconomics-theory-through-applications/s20-14-the-fisher-equation-nominal-an.html" target="_blank" rel="noopener noreferrer">The Fisher Equation</a>. How interest and inflation combine, period by period.</li>
+        <li id="source-4">US Consumer Financial Protection Bureau, <a href="https://www.law.cornell.edu/cfr/text/12/appendix-J_to_part_1026" target="_blank" rel="noopener noreferrer">Regulation Z, Appendix J</a>. In the US, a loan's yearly rate is the rate per period multiplied by the number of periods in a year.</li>
+      </ol>
+    </section>
   </footer>
 
   <script src="calc.js"></script>

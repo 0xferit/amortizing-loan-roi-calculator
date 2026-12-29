@@ -119,8 +119,34 @@ dd { margin: 2px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; ove
 
 /* Details */
 footer { margin-top: 40px; padding-bottom: 64px; }
+
+#methodology { margin-top: 48px; }
+#methodology > p, #methodology > ul, .sources { max-width: 72ch; }
+#methodology h2 { font-size: 32px; letter-spacing: -0.02em; }
+#methodology h3 { margin: 40px 0 0; font-size: 22px; line-height: 1.2; }
+#methodology h4 { margin: 0; font-size: 17px; }
+#methodology p { margin: 10px 0 0; }
+#methodology ul, .sources { margin: 12px 0 0; padding-left: 22px; }
+#methodology li + li { margin-top: 8px; }
+#methodology sup { line-height: 0; }
+.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+#methodology .steps li { position: relative; margin: 0; padding: 20px 0 20px 48px; border-top: 1px solid var(--line); counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 14px; font-size: 26px; font-weight: 700; }
+.steps li > p:not(.formula) { max-width: 68ch; }
+#methodology .formula {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: light-dark(#f1f2f5, #21242b);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#methodology .formula + .formula { margin-top: 4px; }
+.scroll.full { max-height: none; }
+.checks { margin-top: 12px; }
+.checks tbody th { color: inherit; font-size: inherit; font-weight: 400; text-align: left; }
+.checks td:last-child { white-space: nowrap; font-weight: 600; }
 details { border-top: 1px solid var(--line); }
-details:last-child { border-bottom: 1px solid var(--line); }
+#schedule { border-bottom: 1px solid var(--line); }
 summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
 details > p { max-width: 68ch; margin: 0 0 16px; }
 a { color: inherit; }
@@ -149,4 +175,9 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   table { font-size: 13px; }
   th { font-size: 13px; }
   th, td { padding: 8px 5px; }
+  #methodology .steps li { padding-left: 32px; }
+  .checks tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .checks tr > * { padding: 2px 0; border: 0; text-align: left; }
+  .checks thead th { position: static; }
+  .checks tr > :first-child { grid-column: 1 / -1; }
 }

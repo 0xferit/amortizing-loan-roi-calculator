@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { payment, monthlyRates, yearlyBreakEven, analyse } = require("../calc.js");
+const { payment, presentValue, monthlyRates, yearlyBreakEven, analyse } = require("../calc.js");
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
 
@@ -19,6 +19,24 @@ test("gives the same ROI as the original calculator", () => {
 
 test("matches a textbook payment: 200,000 over 30 years at 6% is 1,199.10 a month", () => {
   near(payment(200000, 0.06 / 12, 360), 1199.10, 0.005);
+});
+
+test("matches the examples in OpenStax Principles of Finance, section 8.3", () => {
+  near(payment(32000, 0.06 / 12, 36), 973.5, 0.005);
+  near(payment(140000, 0.036 / 12, 240), 819.16, 0.005);
+});
+
+test("adding payments one by one matches the present value formula", () => {
+  for (const inflation of [0, 0.008, 0.1]) {
+    const { pay, real } = analyse({ principal: 10000, n: 36, interest: 0.006, inflation });
+    near(real, presentValue(pay, inflation, 36), 1e-7);
+  }
+});
+
+test("the debt still adds up on long loans with high interest", () => {
+  const { rows } = analyse({ principal: 10000, n: 500, interest: 0.2, inflation: 0 });
+  near(rows.reduce((sum, r) => sum + r.pay - r.interestPart, 0), 10000, 1e-6);
+  for (const r of rows) assert.ok(r.balance >= 0 && r.balance <= 10000);
 });
 
 test("breaks even when inflation equals interest", () => {

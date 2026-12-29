@@ -49,13 +49,14 @@
     $("results").classList.toggle("stale", bad);
     if (bad) return;
 
-    const rates = yearly
-      ? LoanCalc.monthlyRates(r / 100, f / 100)
-      : { interest: r / 100, inflation: f / 100 };
-    result = { principal, n, ...LoanCalc.analyse({ principal, n, ...rates }) };
+    const ratesAt = (inflation) => yearly
+      ? LoanCalc.monthlyRates(r / 100, inflation / 100)
+      : { interest: r / 100, inflation: inflation / 100 };
+    result = { principal, n, ...LoanCalc.analyse({ principal, n, ...ratesAt(f) }) };
     hovered = null;
 
     showVerdict();
+    showScenarios(f, ratesAt);
     $("pay-label").textContent = yearly ? "Monthly payment" : "Each payment";
     $("pay").textContent = money(result.pay);
     $("paid").textContent = money(result.paid);
@@ -65,20 +66,47 @@
     remember(yearly);
   }
 
+  const isEven = (roi) => Math.abs(roi) < 0.00005;
+  // Your side of the deal: plus is a benefit, minus is damage.
+  const signed = (v) => (v < 0 ? "\u2212" : "+") + money(Math.abs(v));
+
   function showVerdict() {
     const { principal, real, roi } = result;
-    const even = Math.abs(roi) < 0.00005;
+    const even = isEven(roi);
     const youWin = roi < 0;
     const gap = money(Math.abs(principal - real));
+    const share = percent(Math.abs(roi));
     $("verdict").dataset.side = even ? "even" : youWin ? "you" : "lender";
     $("headline").textContent = even
-      ? "It evens out"
-      : youWin ? `You come out ${gap} ahead` : `The loan really costs you ${gap}`;
+      ? "No benefit, no damage"
+      : `${youWin ? "Benefit" : "Damage"}: ${signed(principal - real)}`;
     $("explain").textContent =
-      `You get ${round(principal)} now. In today's money, everything you pay back is worth ${money(real)}.`;
+      `You get ${round(principal)} now and pay back what is worth ${money(real)} in today's money. ` +
+      (even ? "The two cancel out."
+        : youWin ? `That is like being given ${gap} on the day you borrow.`
+          : `That is like paying ${gap} on the day you borrow.`);
     $("roi").textContent = even
       ? "Lender's ROI: 0.00%"
-      : `Lender's ROI: ${youWin ? "\u2212" : "+"}${percent(Math.abs(roi))}`;
+      : `${share} of what you borrow. Lender's ROI: ${youWin ? "\u2212" : "+"}${share}`;
+  }
+
+  // The same loan at five inflation rates, with yours in the middle.
+  function showScenarios(f, ratesAt) {
+    const { principal, n } = result;
+    const step = f > 0 ? f / 2 : 1;
+    const list = [0, 1, 2, 3, 4].map((i) => {
+      const inflation = i * step;
+      const { real, roi } = LoanCalc.analyse({ principal, n, ...ratesAt(inflation) });
+      return { inflation, gain: isEven(roi) ? 0 : principal - real, yours: inflation === f };
+    });
+    const largest = Math.max(...list.map((s) => Math.abs(s.gain))) || 1;
+    $("scenarios").innerHTML = list.map(({ inflation, gain, yours }) => {
+      const label = inflation.toLocaleString("en", { maximumFractionDigits: 2 }) + "%";
+      const side = gain < 0 ? "damage" : "benefit";
+      return `<li${yours ? ' class="yours"' : ""}><span>${label}${yours ? " (yours)" : ""}</span>` +
+        `<span class="track"><i class="${side}" style="width:${(Math.abs(gain) / largest) * 50}%"></i></span>` +
+        `<span>${gain === 0 ? money(0) : signed(gain)}</span></li>`;
+    }).join("");
   }
 
   // Round step for about four gridlines.
@@ -128,9 +156,9 @@
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
     $("chart-note").textContent = real < principal
-      ? "The blue line stops short of the amount you borrowed. That gap is your gain."
-      : "Where the blue line ends above the amount you borrowed, the difference is your real cost.";
-    if (Math.abs(result.roi) < 0.00005) $("chart-note").textContent = "The blue line ends level with the amount you borrowed.";
+      ? "The blue line stops short of the amount you borrowed. That gap is your benefit."
+      : "Where the blue line ends above the amount you borrowed, the difference is your damage.";
+    if (isEven(result.roi)) $("chart-note").textContent = "The blue line ends level with the amount you borrowed.";
     showTip(width);
   }
 

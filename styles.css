@@ -78,6 +78,15 @@ dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
 dt { color: var(--soft); font-size: 14px; }
 dd { margin: 2px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; overflow-wrap: anywhere; }
 
+#scenarios { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#scenarios li { display: grid; grid-template-columns: 104px minmax(0, 1fr) minmax(96px, auto); align-items: center; gap: 12px; min-height: 28px; }
+#scenarios li > :last-child { text-align: right; }
+#scenarios .yours { font-weight: 700; }
+.track { position: relative; height: 16px; background: linear-gradient(var(--edge), var(--edge)) center / 1px 100% no-repeat; }
+.track i { position: absolute; top: 0; bottom: 0; }
+.track .benefit { left: 50%; border-radius: 0 4px 4px 0; background: #00a86b; }
+.track .damage { right: 50%; border-radius: 4px 0 0 4px; background: light-dark(#d6457a, #e0608f); }
+
 .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 12px; padding: 0; list-style: none; font-size: 14px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend i, #tip i { flex: none; width: 16px; height: 3px; border-radius: 2px; }

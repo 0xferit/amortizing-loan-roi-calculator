@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
-  <meta name="description" content="See whether inflation makes a loan cheaper than it looks, and who comes out ahead: you or the lender.">
+  <meta name="description" content="Work out how much a loan benefits or damages you in today's money, once inflation is counted.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
-    <h1>Is this loan worth taking?</h1>
-    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see who comes out ahead, you or the lender.</p>
+    <h1>How good or bad is this loan?</h1>
+    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you, in today's money.</p>
   </header>
 
   <main>
@@ -59,6 +59,12 @@
       </dl>
 
       <section>
+        <h2>If inflation turns out different</h2>
+        <p class="note">Benefit or damage to you, in today's money</p>
+        <ul id="scenarios"></ul>
+      </section>
+
+      <section>
         <h2>What you have repaid so far</h2>
         <ul class="legend">
           <li><i class="k-paid"></i>Money handed over</li>
@@ -86,7 +92,7 @@
     <details>
       <summary>How this is worked out</summary>
       <p>The loan is an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank" rel="noopener noreferrer">amortizing loan</a>: every payment is the same size, and each covers the interest due plus part of the debt. The first payment falls one period after you borrow.</p>
-      <p>Each payment is converted to today's money by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent.</p>
+      <p>Each payment is converted to today's money by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent. Your benefit is the lender's loss, and your damage is the lender's gain.</p>
       <p>With yearly rates, interest is divided by 12, as lenders usually quote it, and inflation is compounded monthly so that it adds up to the yearly figure. Fees, taxes and what you could earn on the money are left out.</p>
     </details>
   </footer>

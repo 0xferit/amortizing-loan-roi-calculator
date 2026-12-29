@@ -14,4 +14,5 @@ The page explains its method step by step with the visitor's own numbers, lists 
 
 - `calc.js`: the loan maths, with no page code
 - `script.js`: inputs, results, chart and schedule
+- `fonts/`: Besley and Public Sans with their licences, so the page asks no other site for anything
 - `test/`: run with `node --test` (Node 18 or later)

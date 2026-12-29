@@ -8,64 +8,77 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>How good or bad is this loan?</h1>
-    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you.</p>
-    <p>Every amount is marked as <strong>today's value</strong> (present value, on the day you borrow) or <strong>value when paid</strong> (the amount you actually hand over on that date). <a href="#methodology">See how it is worked out</a></p>
-  </header>
-
   <main>
-    <form id="form" novalidate>
-      <div class="field">
-        <label for="amount">Amount you borrow</label>
-        <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
-        <p class="note" id="amount-note"></p>
-      </div>
-      <div class="field">
-        <label for="periods">Number of payments</label>
-        <input type="number" id="periods" min="1" max="1000" step="1" value="36" inputmode="numeric" aria-describedby="periods-note">
-        <input type="range" data-for="periods" min="1" max="360" step="1" aria-label="Number of payments, slider">
-        <p class="note" id="periods-note"></p>
-      </div>
-      <div class="field">
-        <label for="interestRate">Interest rate, %</label>
-        <input type="number" id="interestRate" min="0" max="100" step="any" value="7" inputmode="decimal" aria-describedby="interestRate-note">
-        <input type="range" data-for="interestRate" min="0" max="30" step="0.1" aria-label="Interest rate, slider">
-        <p class="note" id="interestRate-note"></p>
-      </div>
-      <div class="field">
-        <label for="inflationRate">Inflation you expect, %</label>
-        <input type="number" id="inflationRate" min="0" max="100" step="any" value="10" inputmode="decimal" aria-describedby="inflationRate-note">
-        <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Inflation you expect, slider">
-        <p class="note" id="inflationRate-note"></p>
-      </div>
-      <fieldset>
-        <legend>Both rates are</legend>
-        <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year, paid monthly</label>
-        <label><input type="radio" name="basis" id="basis-payment" value="payment"> Per payment period</label>
-      </fieldset>
-    </form>
+    <div id="ask">
+      <header>
+        <h1>How good or bad is this loan?</h1>
+        <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you. <a href="#methodology">See how it is worked out</a></p>
+      </header>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="amount">Amount you borrow</label>
+          <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
+          <p class="note" id="amount-note"></p>
+        </div>
+        <div class="field">
+          <label for="periods">Number of payments</label>
+          <input type="number" id="periods" min="1" max="1000" step="1" value="36" inputmode="numeric" aria-describedby="periods-note">
+          <input type="range" data-for="periods" min="1" max="360" step="1" aria-label="Number of payments, slider">
+          <p class="note" id="periods-note"></p>
+        </div>
+        <div class="field">
+          <label for="interestRate">Interest rate, %</label>
+          <input type="number" id="interestRate" min="0" max="100" step="any" value="7" inputmode="decimal" aria-describedby="interestRate-note">
+          <input type="range" data-for="interestRate" min="0" max="30" step="0.1" aria-label="Interest rate, %, slider">
+          <p class="note" id="interestRate-note"></p>
+        </div>
+        <div class="field">
+          <label for="inflationRate">Inflation you expect, %</label>
+          <input type="number" id="inflationRate" min="0" max="100" step="any" value="10" inputmode="decimal" aria-describedby="inflationRate-note">
+          <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Inflation you expect, %, slider">
+          <p class="note" id="inflationRate-note"></p>
+        </div>
+        <fieldset>
+          <legend>Both rates are</legend>
+          <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year, paid monthly</label>
+          <label><input type="radio" name="basis" id="basis-payment" value="payment"> Per payment period</label>
+        </fieldset>
+      </form>
+    </div>
 
-    <div id="results">
+    <div id="answer">
       <section id="verdict" aria-live="polite">
         <h2><span id="headline"></span> <small id="unit">in today's value</small></h2>
         <p id="explain"></p>
         <p id="roi"></p>
       </section>
+      <section id="erosion" aria-labelledby="erosion-title">
+        <h2 id="erosion-title">What inflation takes from each payment</h2>
+        <div id="bars" aria-hidden="true"></div>
+        <p id="erosion-note"></p>
+        <ul class="key">
+          <li><i class="full"></i>Full height: value when paid</li>
+          <li><i class="solid"></i>Solid part: today's value</li>
+        </ul>
+      </section>
+    </div>
+  </main>
 
-      <dl>
-        <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">value when paid</dd></div>
-        <div><dt>Total you repay</dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
-        <div><dt>Total you repay</dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
-        <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
-      </dl>
+  <div id="more">
+    <dl>
+      <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">value when paid</dd></div>
+      <div><dt>Total you repay</dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
+      <div><dt>Total you repay</dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
+      <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
+    </dl>
+    <p class="terms"><strong>Today's value</strong> is the present value, on the day you borrow. <strong>Value when paid</strong> is the amount you actually hand over on that date.</p>
 
+    <div class="pair">
       <section>
         <h2>If inflation turns out different</h2>
         <p class="note">Benefit or damage to you, in today's value</p>
         <ul id="scenarios"></ul>
       </section>
-
       <section>
         <h2>What you have repaid so far</h2>
         <ul class="legend">
@@ -79,7 +92,7 @@
         <p class="note" id="chart-note"></p>
       </section>
     </div>
-  </main>
+  </div>
 
   <footer>
     <details id="schedule">

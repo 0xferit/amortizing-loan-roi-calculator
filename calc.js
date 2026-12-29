@@ -11,6 +11,11 @@
     return r === 0 ? principal / n : (principal * r) / -Math.expm1(-n * Math.log1p(r));
   }
 
+  // Present value of `n` payments of `pay`, discounted at `rate` per period.
+  function presentValue(pay, rate, n) {
+    return rate === 0 ? pay * n : (pay * -Math.expm1(-n * Math.log1p(rate))) / rate;
+  }
+
   // Yearly rates to rates per monthly payment. Loans quote interest as a nominal
   // yearly rate, so it is divided by 12. Inflation compounds, so its root is taken.
   function monthlyRates(yearlyInterest, yearlyInflation) {
@@ -36,7 +41,9 @@
     for (let k = 1; k <= n; k++) {
       const interestPart = balance * interest;
       const today = pay * Math.pow(1 + inflation, -k);
-      balance = k === n ? 0 : balance - (pay - interestPart);
+      // What is owed is the value of the payments still to come. Subtracting step by
+      // step instead would let rounding errors grow with interest on long loans.
+      balance = presentValue(pay, interest, n - k);
       paid += pay;
       real += today;
       rows.push({ k, pay, interestPart, today, balance, paid, real });
@@ -44,7 +51,7 @@
     return { pay, rows, paid, real, roi: real / principal - 1 };
   }
 
-  const api = { payment, monthlyRates, yearlyBreakEven, analyse };
+  const api = { payment, presentValue, monthlyRates, yearlyBreakEven, analyse };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LoanCalc = api;
 })(this);

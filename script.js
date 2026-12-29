@@ -58,6 +58,7 @@
 
     showVerdict();
     showScenarios(f, ratesAt);
+    showMethod(yearly, r, f, ratesAt(f));
     $("pay-label").textContent = yearly ? "Monthly payment" : "Each payment";
     $("pay").textContent = money(result.pay);
     $("paid").textContent = money(result.paid);
@@ -111,6 +112,66 @@
         `<span class="track"><i class="${side}" style="width:${(Math.abs(gain) / largest) * 50}%"></i></span>` +
         `<span>${gain === 0 ? money(0) : signed(gain)}</span></li>`;
     }).join("");
+  }
+
+  const rate = (v) => (v * 100).toLocaleString("en", { maximumFractionDigits: 6 }) + "%";
+  const plain = (v) => v.toLocaleString("en", { maximumFractionDigits: 8 });
+
+  // Text with ^{...} shown as a superscript.
+  function setFormula(id, text) {
+    $(id).replaceChildren(...text.split(/\^\{(.*?)\}/).map((part, i) => {
+      if (i % 2 === 0) return part;
+      const sup = document.createElement("sup");
+      sup.textContent = part;
+      return sup;
+    }));
+  }
+
+  function showMethod(yearly, r, f, { interest, inflation }) {
+    const { principal, n, pay, rows, real, roi } = result;
+    const gain = isEven(roi) ? 0 : principal - real;
+    const growth = plain(1 + inflation);
+
+    $("m-rates-why").textContent = yearly
+      ? "You entered yearly rates and pay monthly. Lenders usually quote a yearly rate that is 12 times the monthly one, so interest is divided by 12 (sources 1 and 4). Yearly inflation is the total rise in prices after 12 months of compounding, so its monthly rate is the 12th root."
+      : "You entered rates per payment period, so they are used as they are.";
+    setFormula("m-interest", yearly
+      ? `interest = ${rate(r / 100)} ÷ 12 = ${rate(interest)} per month`
+      : `interest = ${rate(interest)} per period`);
+    setFormula("m-inflation", yearly
+      ? `inflation = (1 + ${rate(f / 100)})^{1/12} − 1 = ${rate(inflation)} per month`
+      : `inflation = ${rate(inflation)} per period`);
+    setFormula("m-payment", interest === 0
+      ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, value when paid`
+      : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, value when paid`);
+    const step = (p) => `payment ${p.k}: ${money(pay)} ÷ ${growth}^{${p.k}} = ${money(p.today)} in today's value`;
+    setFormula("m-first", step(rows[0]));
+    $("m-last").hidden = n === 1;
+    setFormula("m-last", step(rows[n - 1]));
+    setFormula("m-sum", `repayments in today's value = ${money(real)}`);
+    setFormula("m-gain", `${gain < 0 ? "damage" : "benefit"} = ${money(principal)} − ${money(real)} = ${gain === 0 ? money(0) : signed(gain)} in today's value`);
+    setFormula("m-roi", `lender's ROI = ${money(real)} ÷ ${money(principal)} − 1 = ${roi < 0 && !isEven(roi) ? "\u2212" : isEven(roi) ? "" : "+"}${percent(Math.abs(roi))}`);
+    setFormula("m-even", yearly
+      ? `break-even = (1 + ${rate(interest)})^{12} − 1 = ${percent(LoanCalc.yearlyBreakEven(r / 100))} per year`
+      : `break-even = ${rate(interest)} per period`);
+
+    showChecks(inflation);
+  }
+
+  // Each check compares our figure with one obtained another way.
+  function showChecks(inflation) {
+    const { principal, n, pay, rows, real } = result;
+    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+    const cents = (a, b) => Math.abs(a - b) < 0.005 + 1e-9;
+    const checks = [
+      ["Published payment, value when paid: 32,000 over 36 months at 6% a year (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
+      ["Published payment, value when paid: 140,000 over 240 months at 3.6% a year (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
+      ["Your loan, value when paid: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
+      ["Your loan, today's value: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
+    ];
+    $("checks").innerHTML = checks.map(([name, expected, ours, test]) =>
+      `<tr><th scope="row">${name}</th><td>${money(expected)}</td><td>${money(ours)}</td>` +
+      `<td>${test(expected, ours) ? "✓ Match" : "✗ No match"}</td></tr>`).join("");
   }
 
   // Round step for about four gridlines.

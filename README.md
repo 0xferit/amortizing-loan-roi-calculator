@@ -8,6 +8,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 Rates can be entered per year with monthly payments, or per payment period, which is how the first version worked. The page address keeps the numbers, so a bookmark or a shared link opens the same loan.
 
+The page explains its method step by step with the visitor's own numbers, lists its assumptions and sources, and checks itself against published examples.
+
 ## Code
 
 - `calc.js`: the loan maths, with no page code

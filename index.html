@@ -2,34 +2,96 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ROI Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan ROI calculator</title>
+  <meta name="description" content="See whether inflation makes a loan cheaper than it looks, and who comes out ahead: you or the lender.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="calculator">
-    <h1>Amortizing loan ROI Calculator</h1>
-    <p>Ever wondered the return of investment rate given an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank"
-                                                               rel="noopener noreferrer">amortizing loan</a> considering the present value of the payments?</p>
-    <div class="input-container">
-      <label for="periods">N (number of periods)</label>
-      <input type="number" id="periods" step="1" min="1" max="1000" value="12">
+  <header>
+    <h1>Is this loan worth taking?</h1>
+    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see who comes out ahead, you or the lender.</p>
+  </header>
+
+  <main>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="amount">Amount you borrow</label>
+        <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
+        <p class="note" id="amount-note"></p>
+      </div>
+      <div class="field">
+        <label for="periods">Number of payments</label>
+        <input type="number" id="periods" min="1" max="1000" step="1" value="36" inputmode="numeric" aria-describedby="periods-note">
+        <input type="range" data-for="periods" min="1" max="360" step="1" aria-label="Number of payments, slider">
+        <p class="note" id="periods-note"></p>
+      </div>
+      <div class="field">
+        <label for="interestRate">Interest rate, %</label>
+        <input type="number" id="interestRate" min="0" max="100" step="any" value="7" inputmode="decimal" aria-describedby="interestRate-note">
+        <input type="range" data-for="interestRate" min="0" max="30" step="0.1" aria-label="Interest rate, slider">
+        <p class="note" id="interestRate-note"></p>
+      </div>
+      <div class="field">
+        <label for="inflationRate">Inflation you expect, %</label>
+        <input type="number" id="inflationRate" min="0" max="100" step="any" value="10" inputmode="decimal" aria-describedby="inflationRate-note">
+        <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Inflation you expect, slider">
+        <p class="note" id="inflationRate-note"></p>
+      </div>
+      <fieldset>
+        <legend>Both rates are</legend>
+        <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year, paid monthly</label>
+        <label><input type="radio" name="basis" id="basis-payment" value="payment"> Per payment period</label>
+      </fieldset>
+    </form>
+
+    <div id="results">
+      <section id="verdict" aria-live="polite">
+        <h2 id="headline"></h2>
+        <p id="explain"></p>
+        <p id="roi"></p>
+      </section>
+
+      <dl>
+        <div><dt id="pay-label"></dt><dd id="pay"></dd></div>
+        <div><dt>Total you hand over</dt><dd id="paid"></dd></div>
+        <div><dt>Break-even inflation</dt><dd id="breakeven"></dd></div>
+      </dl>
+
+      <section>
+        <h2>What you have repaid so far</h2>
+        <ul class="legend">
+          <li><i class="k-paid"></i>Money handed over</li>
+          <li><i class="k-real"></i>What it is worth in today's money</li>
+        </ul>
+        <div id="plot">
+          <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <p class="note" id="chart-note"></p>
+      </section>
     </div>
-    <div class="input-container">
-      <label for="interestRate">R (percent interest rate per period)</label>
-      <input type="number" id="interestRate" step="0.01" min="0" max="100" value="7.00">
-    </div>
-    <div class="input-container">
-      <label for="inflationRate">F (percent inflation rate per period)</label>
-      <input type="number" id="inflationRate" step="0.01" min="0" max="100" value="10.00">
-    </div>
-    <button id="calculate">Calculate ROI</button>
-    <div class="result">
-      <span>ROI: </span>
-      <span id="roiResult"></span>
-    </div>
-  </div>
+  </main>
+
+  <footer>
+    <details id="schedule">
+      <summary>See every payment</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
+        <table>
+          <thead><tr><th scope="col">No.</th><th scope="col">Payment</th><th scope="col">Interest part</th><th scope="col">Still owed</th><th scope="col">Payment in today's money</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>How this is worked out</summary>
+      <p>The loan is an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank" rel="noopener noreferrer">amortizing loan</a>: every payment is the same size, and each covers the interest due plus part of the debt. The first payment falls one period after you borrow.</p>
+      <p>Each payment is converted to today's money by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent.</p>
+      <p>With yearly rates, interest is divided by 12, as lenders usually quote it, and inflation is compounded monthly so that it adds up to the yearly figure. Fees, taxes and what you could earn on the money are left out.</p>
+    </details>
+  </footer>
+
+  <script src="calc.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
-

@@ -1,6 +1,6 @@
 # amortizing-loan-roi-calculator
 
-Shows how good or bad a loan is by putting a number on the benefit or damage to the borrower once inflation is counted. Every payment is converted to today's money and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. A handy calculator for those who want to snipe loans.
+Shows how good or bad a loan is by putting a number on the benefit or damage to the borrower once inflation is counted. Every payment is converted to today's value (present value) and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. Every amount on the page is marked as today's value or value when paid. A handy calculator for those who want to snipe loans.
 
 ## Use
 

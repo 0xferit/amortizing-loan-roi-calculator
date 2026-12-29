@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
-  <meta name="description" content="Work out how much a loan benefits or damages you in today's money, once inflation is counted.">
+  <meta name="description" content="Work out how much a loan benefits or damages you in today's value, once inflation is counted.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <h1>How good or bad is this loan?</h1>
-    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you, in today's money.</p>
+    <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you.</p>
+    <p>Every amount is marked as <strong>today's value</strong> (present value, on the day you borrow) or <strong>value when paid</strong> (the amount you actually hand over on that date).</p>
   </header>
 
   <main>
@@ -47,28 +48,29 @@
 
     <div id="results">
       <section id="verdict" aria-live="polite">
-        <h2 id="headline"></h2>
+        <h2><span id="headline"></span> <small id="unit">in today's value</small></h2>
         <p id="explain"></p>
         <p id="roi"></p>
       </section>
 
       <dl>
-        <div><dt id="pay-label"></dt><dd id="pay"></dd></div>
-        <div><dt>Total you hand over</dt><dd id="paid"></dd></div>
-        <div><dt>Break-even inflation</dt><dd id="breakeven"></dd></div>
+        <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">value when paid</dd></div>
+        <div><dt>Total you repay</dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
+        <div><dt>Total you repay</dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
+        <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
       </dl>
 
       <section>
         <h2>If inflation turns out different</h2>
-        <p class="note">Benefit or damage to you, in today's money</p>
+        <p class="note">Benefit or damage to you, in today's value</p>
         <ul id="scenarios"></ul>
       </section>
 
       <section>
         <h2>What you have repaid so far</h2>
         <ul class="legend">
-          <li><i class="k-paid"></i>Money handed over</li>
-          <li><i class="k-real"></i>What it is worth in today's money</li>
+          <li><i class="k-paid"></i>Value when paid</li>
+          <li><i class="k-real"></i>Today's value</li>
         </ul>
         <div id="plot">
           <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
@@ -84,7 +86,7 @@
       <summary>See every payment</summary>
       <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
         <table>
-          <thead><tr><th scope="col">No.</th><th scope="col">Payment</th><th scope="col">Interest part</th><th scope="col">Still owed</th><th scope="col">Payment in today's money</th></tr></thead>
+          <thead><tr><th scope="col">No.</th><th scope="col">Payment, value when paid</th><th scope="col">Interest part, value when paid</th><th scope="col">Still owed, value at that date</th><th scope="col">Payment, today's value</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -92,7 +94,7 @@
     <details>
       <summary>How this is worked out</summary>
       <p>The loan is an <a href="https://en.wikipedia.org/wiki/Amortizing_loan" target="_blank" rel="noopener noreferrer">amortizing loan</a>: every payment is the same size, and each covers the interest due plus part of the debt. The first payment falls one period after you borrow.</p>
-      <p>Each payment is converted to today's money by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent. Your benefit is the lender's loss, and your damage is the lender's gain.</p>
+      <p>Each payment is converted to today's value by dividing it by (1 + inflation) once for every period you wait. The lender's return on investment (ROI) is the sum of those values compared with the amount lent. Your benefit is the lender's loss, and your damage is the lender's gain.</p>
       <p>With yearly rates, interest is divided by 12, as lenders usually quote it, and inflation is compounded monthly so that it adds up to the yearly figure. Fees, taxes and what you could earn on the money are left out.</p>
     </details>
   </footer>

@@ -39,6 +39,7 @@
       $(id + "-note").textContent = problems[id];
     }
     const [principal, n, r, f] = FIELDS.map((id) => $(id).valueAsNumber);
+    if (!problems.amount) $("amount-note").textContent = "Today's value, as you receive it today";
     if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(n)}`;
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
@@ -60,6 +61,8 @@
     $("pay-label").textContent = yearly ? "Monthly payment" : "Each payment";
     $("pay").textContent = money(result.pay);
     $("paid").textContent = money(result.paid);
+    $("real").textContent = money(result.real);
+    $("breakeven-unit").textContent = yearly ? "per year" : "per payment period";
     $("breakeven").textContent = percent(yearly ? LoanCalc.yearlyBreakEven(r / 100) : r / 100);
     drawChart();
     if ($("schedule").open) fillSchedule();
@@ -71,7 +74,7 @@
   const signed = (v) => (v < 0 ? "\u2212" : "+") + money(Math.abs(v));
 
   function showVerdict() {
-    const { principal, real, roi } = result;
+    const { principal, paid, real, roi } = result;
     const even = isEven(roi);
     const youWin = roi < 0;
     const gap = money(Math.abs(principal - real));
@@ -80,9 +83,10 @@
     $("headline").textContent = even
       ? "No benefit, no damage"
       : `${youWin ? "Benefit" : "Damage"}: ${signed(principal - real)}`;
+    $("unit").hidden = even;
     $("explain").textContent =
-      `You get ${round(principal)} now and pay back what is worth ${money(real)} in today's money. ` +
-      (even ? "The two cancel out."
+      `You get ${round(principal)} today. You repay ${money(paid)} in value when paid, which is ${money(real)} in today's value. ` +
+      (even ? "In today's value the two cancel out."
         : youWin ? `That is like being given ${gap} on the day you borrow.`
           : `That is like paying ${gap} on the day you borrow.`);
     $("roi").textContent = even
@@ -142,7 +146,7 @@
       `<line class="lent" x1="${PAD.left}" x2="${width - PAD.right}" y1="${y(principal)}" y2="${y(principal)}"/>` +
       `<polyline points="${line("paid")}" style="stroke:var(--paid)"/>` +
       `<polyline points="${line("real")}" style="stroke:var(--real)"/>` +
-      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">Amount you borrowed</text>`;
+      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">Borrowed (today's value)</text>`;
     if (hovered) {
       const p = rows[hovered - 1];
       out += `<line class="cross" x1="${x(p.k)}" x2="${x(p.k)}" y1="${PAD.top}" y2="${H - PAD.bottom}"/>` +
@@ -151,14 +155,14 @@
     }
     const title = $("chart-title");
     title.textContent =
-      `After ${n} payments you have handed over ${money(paid)}, worth ${money(real)} in today's money, against ${money(principal)} borrowed.`;
+      `After ${n} payments you have repaid ${money(paid)} in value when paid, or ${money(real)} in today's value, against ${money(principal)} borrowed.`;
     svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
     $("chart-note").textContent = real < principal
-      ? "The blue line stops short of the amount you borrowed. That gap is your benefit."
-      : "Where the blue line ends above the amount you borrowed, the difference is your damage.";
-    if (isEven(result.roi)) $("chart-note").textContent = "The blue line ends level with the amount you borrowed.";
+      ? "The blue line (today's value) stops short of the amount you borrowed. That gap is your benefit."
+      : "Where the blue line (today's value) ends above the amount you borrowed, the difference is your damage.";
+    if (isEven(result.roi)) $("chart-note").textContent = "The blue line (today's value) ends level with the amount you borrowed.";
     showTip(width);
   }
 
@@ -167,11 +171,11 @@
     tip.hidden = !hovered;
     if (!hovered) return;
     const p = result.rows[hovered - 1];
-    tip.innerHTML = `Payment ${p.k}` +
-      `<p><i class="k-paid"></i><strong>${money(p.paid)}</strong></p>` +
-      `<p><i class="k-real"></i><strong>${money(p.real)}</strong></p>`;
+    tip.innerHTML = `Repaid by payment ${p.k}` +
+      `<p><i class="k-paid"></i><strong>${money(p.paid)}</strong> value when paid</p>` +
+      `<p><i class="k-real"></i><strong>${money(p.real)}</strong> today's value</p>`;
     const at = xAt(p.k);
-    tip.style.left = Math.max(0, at + 202 > width ? at - 202 : at + 12) + "px";
+    tip.style.left = Math.max(0, at + 242 > width ? at - 242 : at + 12) + "px";
   }
 
   function hover(k) {

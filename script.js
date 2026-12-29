@@ -47,7 +47,7 @@
     }
 
     const bad = FIELDS.some((id) => problems[id]);
-    $("results").classList.toggle("stale", bad);
+    document.body.classList.toggle("stale", bad);
     if (bad) return;
 
     const ratesAt = (inflation) => yearly
@@ -57,6 +57,7 @@
     hovered = null;
 
     showVerdict();
+    showErosion();
     showScenarios(f, ratesAt);
     showMethod(yearly, r, f, ratesAt(f));
     $("pay-label").textContent = yearly ? "Monthly payment" : "Each payment";
@@ -80,7 +81,7 @@
     const youWin = roi < 0;
     const gap = money(Math.abs(principal - real));
     const share = percent(Math.abs(roi));
-    $("verdict").dataset.side = even ? "even" : youWin ? "you" : "lender";
+    document.body.dataset.side = even ? "even" : youWin ? "you" : "lender";
     $("headline").textContent = even
       ? "No benefit, no damage"
       : `${youWin ? "Benefit" : "Damage"}: ${signed(principal - real)}`;
@@ -93,6 +94,26 @@
     $("roi").textContent = even
       ? "Lender's ROI: 0.00%"
       : `${share} of what you borrow. Lender's ROI: ${youWin ? "\u2212" : "+"}${share}`;
+  }
+
+  // One bar per payment, or evenly spaced payments when there are too many to draw.
+  // Bars are reused so that they grow and shrink as the numbers change.
+  const MOST_BARS = 60;
+  function showErosion() {
+    const { n, pay, rows } = result;
+    const every = Math.ceil(n / MOST_BARS);
+    const shown = rows.filter((p) => p.k % every === 0 || n === 1);
+    const box = $("bars");
+    while (box.children.length > shown.length) box.lastChild.remove();
+    while (box.children.length < shown.length) box.append(document.createElement("i"));
+    shown.forEach((p, i) => box.children[i].style.setProperty("--left", p.today / pay));
+
+    const first = money(rows[0].today);
+    const last = money(rows[n - 1].today);
+    $("erosion-note").textContent = n === 1
+      ? `Your only payment is ${money(pay)} when paid, and ${first} in today's value.`
+      : `Every payment is ${money(pay)} when paid. In today's value, the first is ${first} and the last is ${last}.` +
+        (every > 1 ? ` One bar is shown for every ${every} payments.` : "");
   }
 
   // The same loan at five inflation rates, with yours in the middle.
@@ -206,13 +227,13 @@
       `<text x="${width - PAD.right}" y="${H - 6}" text-anchor="end">Payment ${n}</text>` +
       `<line class="lent" x1="${PAD.left}" x2="${width - PAD.right}" y1="${y(principal)}" y2="${y(principal)}"/>` +
       `<polyline points="${line("paid")}" style="stroke:var(--paid)"/>` +
-      `<polyline points="${line("real")}" style="stroke:var(--real)"/>` +
+      `<polyline points="${line("real")}" style="stroke:var(--ink)"/>` +
       `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">Borrowed (today's value)</text>`;
     if (hovered) {
       const p = rows[hovered - 1];
       out += `<line class="cross" x1="${x(p.k)}" x2="${x(p.k)}" y1="${PAD.top}" y2="${H - PAD.bottom}"/>` +
         `<circle cx="${x(p.k)}" cy="${y(p.paid)}" r="5" style="fill:var(--paid)"/>` +
-        `<circle cx="${x(p.k)}" cy="${y(p.real)}" r="5" style="fill:var(--real)"/>`;
+        `<circle cx="${x(p.k)}" cy="${y(p.real)}" r="5" style="fill:var(--ink)"/>`;
     }
     const title = $("chart-title");
     title.textContent =
@@ -221,9 +242,9 @@
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
     $("chart-note").textContent = real < principal
-      ? "The blue line (today's value) stops short of the amount you borrowed. That gap is your benefit."
-      : "Where the blue line (today's value) ends above the amount you borrowed, the difference is your damage.";
-    if (isEven(result.roi)) $("chart-note").textContent = "The blue line (today's value) ends level with the amount you borrowed.";
+      ? "The line for today's value stops short of the amount you borrowed. That gap is your benefit."
+      : "Where the line for today's value ends above the amount you borrowed, the difference is your damage.";
+    if (isEven(result.roi)) $("chart-note").textContent = "The line for today's value ends level with the amount you borrowed.";
     showTip(width);
   }
 

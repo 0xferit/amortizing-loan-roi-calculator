@@ -23,15 +23,25 @@
     return "";
   }
 
-  function duration(months) {
-    const y = Math.floor(months / 12);
-    const m = months % 12;
-    const part = (n, word) => (n ? `${n} ${word}${n === 1 ? "" : "s"}` : "");
-    return [part(y, "year"), part(m, "month")].filter(Boolean).join(" and ");
+  // Everything is counted in periods, the time from one payment to the next.
+  const PERIODS = {
+    week: { perYear: 52, often: "Weekly", slider: { max: 1, step: 0.01 } },
+    month: { perYear: 12, often: "Monthly", slider: { max: 4, step: 0.01 } },
+    year: { perYear: 1, often: "Yearly", slider: { max: 30, step: 0.1 } },
+  };
+  const chosenPeriod = () => document.querySelector("[name=period]:checked").value;
+
+  // How long `n` payments take, such as "2 years and 3 months".
+  function duration(n, period) {
+    const { perYear } = PERIODS[period];
+    const part = (count, word) => (count ? `${count} ${word}${count === 1 ? "" : "s"}` : "");
+    return [part(Math.floor(n / perYear), "year"), part(n % perYear, period)].filter(Boolean).join(" and ");
   }
 
+  const annual = (v, period) => percent(LoanCalc.annualize(v / 100, PERIODS[period].perYear));
+
   function update() {
-    const yearly = $("basis-year").checked;
+    const period = chosenPeriod();
     const problems = Object.fromEntries(FIELDS.map((id) => [id, problem(id)]));
     for (const id of FIELDS) {
       $(id).setAttribute("aria-invalid", String(Boolean(problems[id])));
@@ -39,15 +49,15 @@
     }
     const values = FIELDS.map((id) => $(id).valueAsNumber);
     if (!problems.amount) $("amount-note").textContent = "Paid out today, so PV and nominal value are equal";
-    if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(values[1])}`;
-    if (yearly && !problems.interestRate) $("interestRate-note").textContent = "Effective annual rate, with compounding included";
-    if (yearly && !problems.inflationRate) $("inflationRate-note").textContent = "Effective annual rate: the total rise in prices over a year";
-    // A rate per payment looks small but adds up fast, so show what it comes to in a year.
-    const inAYear = (v) => `If payments are monthly, that is ${percent(Math.expm1(12 * Math.log1p(v / 100)))} a year`;
-    if (!yearly && !problems.interestRate) $("interestRate-note").textContent = `Charged for every payment. ${inAYear(values[2])}`;
-    if (!yearly && !problems.inflationRate) $("inflationRate-note").textContent = `Rise in prices from one payment to the next. ${inAYear(values[3])}`;
+    if (!problems.periods) $("periods-note").textContent = `${PERIODS[period].often} for ${duration(values[1], period)}`;
+    for (const name of document.querySelectorAll(".period-name")) name.textContent = period;
+    // People often know rates per year. A yearly rate typed by mistake stands out here too.
+    [["interestRate", values[2]], ["inflationRate", values[3]]].forEach(([id, v]) => {
+      if (!problems[id]) $(id + "-note").textContent = `Annualized: ${annual(v, period)}`;
+    });
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
+      if (s.dataset.for.endsWith("Rate")) Object.assign(s, PERIODS[period].slider);
       if (!Number.isNaN(v)) s.value = v;
     }
 
@@ -55,24 +65,21 @@
     document.body.classList.toggle("stale", bad);
     // While a number is invalid, keep showing the last valid loan, so that switching
     // sides still changes the whole page together.
-    if (!bad) shown = { yearly, values };
+    if (!bad) shown = { period, values };
     if (shown) show(shown);
-    if (!bad) remember(yearly);
+    if (!bad) remember();
   }
 
   let shown;
-  function show({ yearly, values: [principal, n, r, f] }) {
+  function show({ period, values: [principal, n, r, f] }) {
     showWords();
-    const ratesAt = (inflation) => yearly
-      ? LoanCalc.monthlyRates(r / 100, inflation / 100)
-      : { interest: r / 100, inflation: inflation / 100 };
-    result = { principal, n, ...LoanCalc.analyse({ principal, n, ...ratesAt(f) }) };
+    result = { principal, n, ...LoanCalc.analyse({ principal, n, interest: r / 100, inflation: f / 100 }) };
 
     showVerdict();
     showErosion();
     showPicture();
-    showTipping({ f, ratesAt, even: r, per: yearly ? "per year" : "from one payment to the next" });
-    showMethod(yearly, r, f, ratesAt(f));
+    showTipping({ f, even: r, period });
+    showMethod(r / 100, f / 100, period);
     if ($("schedule").open) fillSchedule();
   }
 
@@ -200,21 +207,17 @@
     }));
   }
 
-  function showMethod(yearly, r, f, { interest, inflation }) {
+  function showMethod(interest, inflation, period) {
     const { principal, n, pay, rows, paid, real } = result;
     const party = view();
     const difference = (value) => (party === "lender" ? [value, principal] : [principal, value]).map(money).join(" − ");
     const growth = plain(1 + inflation);
 
-    $("m-rates-why").textContent = yearly
-      ? "The rates entered are effective annual rates and payments are monthly. An effective rate is the total change after 12 months of compounding, so the rate for one month is the 12th root. Interest and inflation are treated the same way."
-      : "The rates entered are already for the time between two payments, so they are used as they are.";
-    setFormula("m-interest", yearly
-      ? `interest = (1 + ${rate(r / 100)})^{1/12} − 1 = ${rate(interest)} per month`
-      : `interest = ${rate(interest)} per payment`);
-    setFormula("m-inflation", yearly
-      ? `inflation = (1 + ${rate(f / 100)})^{1/12} − 1 = ${rate(inflation)} per month`
-      : `inflation = ${rate(inflation)} per payment`);
+    const { perYear } = PERIODS[period];
+    $("m-rates-why").textContent = `A period is the time from one payment to the next, here a ${period}. Interest and inflation are both entered per ${period}, so they are used as they are.`;
+    setFormula("m-interest", `interest = ${rate(interest)} per ${period}`);
+    setFormula("m-inflation", `inflation = ${rate(inflation)} per ${period}`);
+    setFormula("m-annual", `annualized interest = (1 + ${rate(interest)})^{${perYear}} − 1 = ${annual(interest * 100, period)}`);
     setFormula("m-payment", interest === 0
       ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, nominal value`
       : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, nominal value`);
@@ -228,7 +231,7 @@
     setFormula("m-sum-nominal", `nominal value of all repayments = ${n} × ${money(pay)} = ${money(paid)}`);
     setFormula("m-gain-nominal", `nominal result for the ${party} = ${difference(paid)} = ${netText(paid)}`);
     setFormula("m-roi-nominal", `lender's ROI in nominal value = ${money(paid)} ÷ ${money(principal)} − 1 = ${roiText(paid)}`);
-    setFormula("m-even", `break-even = interest = ${rate(r / 100)} per ${yearly ? "year" : "payment"}`);
+    setFormula("m-even", `break-even = interest = ${rate(interest)} per ${period}`);
 
     showChecks(inflation);
   }
@@ -261,13 +264,13 @@
   const PAD = { left: 52, right: 16, top: 16, bottom: 28 };
   let tipping = null;
 
-  function showTipping({ f, ratesAt, even, per }) {
+  function showTipping({ f, even, period }) {
     const { n, pay } = result;
-    const most = Math.max(f, even, 2.5) * 1.6;
-    tipping = { f, even, most, per, gainAt: (inflation) => net(LoanCalc.presentValue(pay, ratesAt(inflation).inflation, n)) };
+    const most = Math.max(f, even, 0.25) * 1.6;
+    tipping = { f, even, most, gainAt: (inflation) => net(LoanCalc.presentValue(pay, inflation / 100, n)) };
     $("try").max = most;
     $("try").value = f;
-    $("even-text").textContent = `Borrower and lender come out even at ${rate(even / 100)} inflation ${per}. Above that rate the borrower benefits, below it the lender does.`;
+    $("even-text").textContent = `Borrower and lender come out even at ${rate(even / 100)} inflation per ${period}${period === "year" ? "" : ` (${annual(even, period)} annualized)`}. Above that rate the borrower benefits, below it the lender does.`;
     drawTipping();
   }
 
@@ -277,7 +280,7 @@
     const tried = Math.abs($("try").valueAsNumber - f) < most / 200 ? f : $("try").valueAsNumber;
     const gain = gainAt(tried);
     const nominal = netText(result.paid);
-    const shownRate = tried.toLocaleString("en", { maximumFractionDigits: 2 }) + "%";
+    const shownRate = tried === f ? rate(f / 100) : rate(Math.round(tried * 100) / 10000);
     $("what-if").innerHTML = `At ${shownRate} inflation${tried === f ? ", as entered" : ""}: ` +
       `<strong class="${gain === 0 ? "" : effect(gain)}">${gain === 0 ? money(0) : signed(gain)}</strong> in PV for the ${view()}, and ${nominal} in nominal value.`;
     $("try").setAttribute("aria-valuetext", `${shownRate} inflation`);
@@ -302,7 +305,7 @@
         `<text x="${PAD.left - 8}" y="${y(i * step) + 4}" text-anchor="end">${compact(i * step)}</text>`;
     const across = niceStep(most);
     for (let i = 0; i * across <= most; i++)
-      out += `<text x="${x(i * across)}" y="${H - 6}" text-anchor="middle">${compact(i * across)}%</text>`;
+      out += `<text x="${x(i * across)}" y="${H - 6}" text-anchor="middle">${plain(i * across)}%</text>`;
     const below = points.filter(([p]) => p <= even);
     const above = points.filter(([p]) => p >= even);
     for (const side of [below, above])
@@ -319,7 +322,7 @@
       `<line class="cross" x1="${x(tried)}" x2="${x(tried)}" y1="${y(gain)}" y2="${H - PAD.bottom}"/>` +
       `<circle class="coin" cx="${x(tried)}" cy="${y(gain)}" r="8"/>`;
     const title = $("chart-title");
-    title.textContent = `NPV to the ${view()} from 0% to ${compact(most)}% inflation: it starts at ${nominal}, is zero at ${rate(even / 100)} and is ${netText(result.real)} at the rate entered.`;
+    title.textContent = `NPV to the ${view()} from 0% to ${percent(most / 100)} inflation: it starts at ${nominal}, is zero at ${rate(even / 100)} and is ${netText(result.real)} at the rate entered.`;
     svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
@@ -335,9 +338,9 @@
   }
 
   // The address keeps the loan, so a reload or a shared link opens the same one.
-  function remember(yearly) {
+  function remember() {
     const q = new URLSearchParams(FIELDS.map((id) => [id, $(id).value]));
-    q.set("rates", yearly ? "year" : "payment");
+    q.set("period", chosenPeriod());
     q.set("view", view());
     try { history.replaceState(null, "", "?" + q); } catch { /* not allowed in some embeds */ }
   }
@@ -346,9 +349,13 @@
     const q = new URLSearchParams(location.search);
     for (const id of FIELDS) {
       if (q.has(id)) $(id).value = q.get(id);
+      // Older links held yearly rates for monthly payments.
+      if (q.has(id) && q.get("rates") === "year" && id.endsWith("Rate") && !problem(id))
+        $(id).value = Number((LoanCalc.perPeriod($(id).valueAsNumber / 100, 12) * 100).toPrecision(12));
       if (problem(id)) $(id).value = $(id).defaultValue;
     }
-    if (q.get("rates") === "payment") $("basis-payment").checked = true;
+    const period = q.get("period") ?? "";
+    if (Object.hasOwn(PERIODS, period)) document.querySelector(`[name=period][value=${period}]`).checked = true;
     if (q.get("view") === "lender") $("view-lender").checked = true;
   }
 

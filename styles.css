@@ -95,7 +95,6 @@ input[type="range"]::-moz-range-thumb {
 fieldset { margin: 0; padding: 0; border: 0; }
 legend { padding: 0; }
 fieldset label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-form fieldset .note { margin: -8px 0 6px 30px; }
 input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 
 #answer {
@@ -106,6 +105,15 @@ input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--
   transition: background-color 0.25s;
 }
 #verdict { padding: clamp(28px, 4vw, 52px) var(--gutter) 0 clamp(28px, 4vw, 60px); }
+/* The length of a period: three joined buttons */
+.period { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.period legend { margin-bottom: 8px; }
+.period label { min-height: 0; cursor: pointer; }
+.period input { position: absolute; opacity: 0; }
+.period span { flex: 1; padding: 8px 2px; border: 2px solid var(--ink); font-size: 15px; font-weight: 600; text-align: center; }
+.period label + label span { border-left: 0; }
+.period :checked + span { background: var(--ink); color: var(--paper); }
+.period :focus-visible + span { outline: 3px solid var(--coin); outline-offset: 3px; }
 .view { display: flex; align-items: center; margin-bottom: clamp(20px, 2.5vw, 32px); }
 .view legend { float: left; margin-right: 14px; font-weight: 600; }
 .view label { min-height: 0; font-weight: 600; cursor: pointer; }

@@ -113,7 +113,7 @@
       ? `The lender hands over ${round(principal)} today and gets back ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `
       : `The borrower gets ${round(principal)} today and repays ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `) +
       (even ? "In PV the two cancel out."
-        : `That is like ${gain < 0 ? "giving away" : "being given"} ${gap} on the day of the loan.`);
+        : `That is equivalent to ${gain < 0 ? "giving away" : "being given"} ${gap} on the day of the loan.`);
     const lenderRoi = `Lender's ROI: ${even ? "0.00%" : share(roi)}`;
     $("roi").textContent = even ? lenderRoi
       : party === "lender" ? `${lenderRoi}. Borrower's ${effect(-gain)}: ${signed(-gain)}`

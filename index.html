@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
-  <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in today's value, once inflation is counted.">
+  <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -64,8 +64,8 @@
         <div id="bars" aria-hidden="true"></div>
         <p id="erosion-note"></p>
         <ul class="key">
-          <li><i class="full"></i>Full height: value when paid</li>
-          <li><i class="solid"></i>Solid part: today's value</li>
+          <li><i class="full"></i>Full height: nominal value</li>
+          <li><i class="solid"></i>Solid part: PV</li>
         </ul>
       </section>
     </div>
@@ -73,12 +73,12 @@
 
   <div id="more">
     <dl>
-      <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">value when paid</dd></div>
-      <div><dt class="total-label"></dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
-      <div><dt class="total-label"></dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
+      <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">nominal value</dd></div>
+      <div><dt class="total-label"></dt><dd id="paid"></dd><dd class="unit">nominal value</dd></div>
+      <div><dt class="total-label"></dt><dd id="real"></dd><dd class="unit">present value (PV)</dd></div>
       <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
     </dl>
-    <p class="terms"><strong>Today's value</strong> is the present value, on the day of the loan. <strong>Value when paid</strong> is the amount that actually changes hands on that date.</p>
+    <p class="terms"><strong>Present value (PV)</strong> is what an amount is worth on the day of the loan, after allowing for expected inflation. <strong>Nominal value</strong> is the amount that actually changes hands on the payment date. <strong>Net present value (NPV)</strong> is the PV of everything one side receives minus the PV of everything it pays: the benefit or damage.</p>
 
     <div class="pair">
       <section>
@@ -89,8 +89,8 @@
       <section>
         <h2 id="chart-heading"></h2>
         <ul class="legend">
-          <li><i class="k-paid"></i>Value when paid</li>
-          <li><i class="k-real"></i>Today's value</li>
+          <li><i class="k-paid"></i>Nominal value</li>
+          <li><i class="k-real"></i>PV</li>
         </ul>
         <div id="plot">
           <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
@@ -106,14 +106,14 @@
       <summary>See every payment</summary>
       <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
         <table>
-          <thead><tr><th scope="col">No.</th><th scope="col">Payment, value when paid</th><th scope="col">Interest part, value when paid</th><th scope="col">Still owed, value at that date</th><th scope="col">Payment, today's value</th></tr></thead>
+          <thead><tr><th scope="col">No.</th><th scope="col">Payment, nominal</th><th scope="col">Interest part, nominal</th><th scope="col">Still owed, nominal</th><th scope="col">Payment, PV</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
     </details>
     <section id="methodology">
       <h2>Methodology</h2>
-      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to today's value, and the total is compared with the loan amount. Below is every step, worked through with the loan entered above.</p>
+      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to its present value (PV), and the total is compared with the loan amount. The difference is the net present value (NPV). Below is every step, worked through with the loan entered above.</p>
       <p class="note">Figures are shown rounded but calculated in full precision, so redoing a step by hand can differ slightly in the last digits.</p>
 
       <h3>The calculation, step by step</h3>
@@ -131,15 +131,15 @@
           <p class="formula" id="m-payment"></p>
         </li>
         <li>
-          <h4>Convert each payment to today's value</h4>
+          <h4>Convert each payment to present value</h4>
           <p>A payment is divided by (1 + inflation) once for every period until it is due. The later the payment, the less it is worth today.<sup><a href="#source-2" aria-label="Source 2">2</a></sup></p>
-          <p class="formula">today's value = payment ÷ (1 + inflation)<sup>payment number</sup></p>
+          <p class="formula">PV = payment ÷ (1 + inflation)<sup>payment number</sup></p>
           <p class="formula" id="m-first"></p>
           <p class="formula" id="m-last"></p>
         </li>
         <li>
           <h4>Add them up and compare with the loan amount</h4>
-          <p>If the repayments are worth less than the loan amount, the difference is a benefit to the borrower and damage to the lender. If they are worth more, it is the other way round. The two results are always the same size. The lender's return on investment (ROI) is the lender's result as a share of the loan amount.</p>
+          <p>If the repayments are worth less than the loan amount, the difference is a benefit to the borrower and damage to the lender. If they are worth more, it is the other way round. The two results are always the same size. This difference is the net present value (NPV).<sup><a href="#source-5" aria-label="Source 5">5</a></sup> The lender's return on investment (ROI) is the lender's NPV as a share of the loan amount.</p>
           <p class="formula" id="m-sum"></p>
           <p class="formula" id="m-gain"></p>
           <p class="formula" id="m-roi"></p>
@@ -176,7 +176,7 @@
         <li><strong>Tax.</strong> Relief on interest, where it can be claimed, makes the loan better for the borrower. Tax on interest earned makes it worse for the lender.</li>
         <li><strong>The borrower's income.</strong> Inflation eases the burden only if the borrower's earnings, or whatever the loan paid for, keep up with prices. If earnings stand still, the payments do not get easier.</li>
         <li><strong>The lender's costs and risk.</strong> Running costs and missed payments make the loan worse for the lender than shown.</li>
-        <li><strong>Other uses of the money.</strong> Payments are converted using inflation alone, not the return either side could earn by investing.</li>
+        <li><strong>Other uses of the money.</strong> PV and NPV are often worked out with the return an investor could earn elsewhere. Here the discount rate is expected inflation alone, so the result shows the change in buying power.</li>
       </ul>
       <p>This is a calculation, not financial advice. The figures in the loan contract are the ones that count.</p>
 
@@ -186,6 +186,7 @@
         <li id="source-2">Federal Reserve Bank of St. Louis, <a href="https://www.stlouisfed.org/publications/regional-economist/2022/aug/impact-inflation-wealth-transfer-effect" target="_blank" rel="noopener noreferrer">The Impact of Inflation's Wealth Transfer Effect</a> (2022). Why inflation lowers the real value of debt and helps borrowers.</li>
         <li id="source-3">Saylor Academy, <cite>Macroeconomics: Theory Through Applications</cite>, <a href="https://saylordotorg.github.io/text_macroeconomics-theory-through-applications/s20-14-the-fisher-equation-nominal-an.html" target="_blank" rel="noopener noreferrer">The Fisher Equation</a>. How interest and inflation combine, period by period.</li>
         <li id="source-4">US Consumer Financial Protection Bureau, <a href="https://www.law.cornell.edu/cfr/text/12/appendix-J_to_part_1026" target="_blank" rel="noopener noreferrer">Regulation Z, Appendix J</a>. In the US, a loan's yearly rate is the rate per period multiplied by the number of periods in a year.</li>
+        <li id="source-5">OpenStax, <cite>Principles of Finance</cite>, <a href="https://openstax.org/books/principles-finance/pages/16-2-net-present-value-npv-method" target="_blank" rel="noopener noreferrer">16.2 Net Present Value (NPV) Method</a>. What net present value is.</li>
       </ol>
     </section>
   </footer>

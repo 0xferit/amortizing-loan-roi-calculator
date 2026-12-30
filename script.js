@@ -40,7 +40,7 @@
     }
     showWords(yearly);
     const [principal, n, r, f] = FIELDS.map((id) => $(id).valueAsNumber);
-    if (!problems.amount) $("amount-note").textContent = "Paid out today, so already in today's value";
+    if (!problems.amount) $("amount-note").textContent = "Paid out today, so PV and nominal value are equal";
     if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(n)}`;
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
@@ -102,11 +102,11 @@
     $("headline").textContent = even
       ? "No benefit, no damage"
       : `${gain < 0 ? "Damage" : "Benefit"}: ${signed(gain)}`;
-    $("unit").textContent = even ? `to the ${party}` : `to the ${party}, in today's value`;
+    $("unit").textContent = `net present value (NPV) to the ${party}`;
     $("explain").textContent = (party === "lender"
-      ? `The lender hands over ${round(principal)} today and gets back ${money(paid)} in value when paid, which is ${money(real)} in today's value. `
-      : `The borrower gets ${round(principal)} today and repays ${money(paid)} in value when paid, which is ${money(real)} in today's value. `) +
-      (even ? "In today's value the two cancel out."
+      ? `The lender hands over ${round(principal)} today and gets back ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `
+      : `The borrower gets ${round(principal)} today and repays ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `) +
+      (even ? "In PV the two cancel out."
         : `That is like ${gain < 0 ? "giving away" : "being given"} ${gap} on the day of the loan.`);
     const lenderRoi = `Lender's ROI: ${even ? "0.00%" : share(roi)}`;
     $("roi").textContent = even ? lenderRoi
@@ -129,8 +129,8 @@
     const first = money(rows[0].today);
     const last = money(rows[n - 1].today);
     $("erosion-note").textContent = n === 1
-      ? `The only payment is ${money(pay)} when paid, and ${first} in today's value.`
-      : `Every payment is ${money(pay)} when paid. In today's value, the first is ${first} and the last is ${last}.` +
+      ? `The only payment has a nominal value of ${money(pay)} and a PV of ${first}.`
+      : `Every payment has a nominal value of ${money(pay)}. The PV of the first is ${first}, and of the last ${last}.` +
         (every > 1 ? ` One bar is shown for every ${every} payments.` : "");
   }
 
@@ -138,7 +138,7 @@
   function showScenarios(f, ratesAt) {
     const { principal, n } = result;
     const party = view();
-    $("scenarios-note").textContent = `Benefit or damage to the ${party}, in today's value`;
+    $("scenarios-note").textContent = `NPV to the ${party}`;
     const step = f > 0 ? f / 2 : 1;
     const list = [0, 1, 2, 3, 4].map((i) => {
       const inflation = i * step;
@@ -184,14 +184,14 @@
       ? `inflation = (1 + ${rate(f / 100)})^{1/12} − 1 = ${rate(inflation)} per month`
       : `inflation = ${rate(inflation)} per period`);
     setFormula("m-payment", interest === 0
-      ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, value when paid`
-      : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, value when paid`);
-    const step = (p) => `payment ${p.k}: ${money(pay)} ÷ ${growth}^{${p.k}} = ${money(p.today)} in today's value`;
+      ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, nominal value`
+      : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, nominal value`);
+    const step = (p) => `PV of payment ${p.k} = ${money(pay)} ÷ ${growth}^{${p.k}} = ${money(p.today)}`;
     setFormula("m-first", step(rows[0]));
     $("m-last").hidden = n === 1;
     setFormula("m-last", step(rows[n - 1]));
-    setFormula("m-sum", `repayments in today's value = ${money(real)}`);
-    setFormula("m-gain", `${party}'s ${effect(gain)} = ${money(from)} − ${money(take)} = ${gain === 0 ? money(0) : signed(gain)} in today's value`);
+    setFormula("m-sum", `PV of all repayments = ${money(real)}`);
+    setFormula("m-gain", `NPV to the ${party} = ${money(from)} − ${money(take)} = ${gain === 0 ? money(0) : signed(gain)}`);
     setFormula("m-roi", `lender's ROI = ${money(real)} ÷ ${money(principal)} − 1 = ${roi < 0 && !isEven(roi) ? "\u2212" : isEven(roi) ? "" : "+"}${percent(Math.abs(roi))}`);
     setFormula("m-even", yearly
       ? `break-even = (1 + ${rate(interest)})^{12} − 1 = ${percent(LoanCalc.yearlyBreakEven(r / 100))} per year`
@@ -206,10 +206,10 @@
     const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
     const cents = (a, b) => Math.abs(a - b) < 0.005 + 1e-9;
     const checks = [
-      ["Published payment, value when paid: 32,000 over 36 months at 6% a year (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
-      ["Published payment, value when paid: 140,000 over 240 months at 3.6% a year (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
-      ["This loan, value when paid: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
-      ["This loan, today's value: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
+      ["Published payment, nominal value: 32,000 over 36 months at 6% a year (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
+      ["Published payment, nominal value: 140,000 over 240 months at 3.6% a year (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
+      ["This loan, nominal value: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
+      ["This loan, PV: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
     ];
     $("checks").innerHTML = checks.map(([name, expected, ours, test]) =>
       `<tr><th scope="row">${name}</th><td>${money(expected)}</td><td>${money(ours)}</td>` +
@@ -249,7 +249,7 @@
       `<line class="lent" x1="${PAD.left}" x2="${width - PAD.right}" y1="${y(principal)}" y2="${y(principal)}"/>` +
       `<polyline points="${line("paid")}" style="stroke:var(--paid)"/>` +
       `<polyline points="${line("real")}" style="stroke:var(--ink)"/>` +
-      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">${WORDS[view()].lent} (today's value)</text>`;
+      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">${WORDS[view()].lent} (PV)</text>`;
     if (hovered) {
       const p = rows[hovered - 1];
       out += `<line class="cross" x1="${x(p.k)}" x2="${x(p.k)}" y1="${PAD.top}" y2="${H - PAD.bottom}"/>` +
@@ -258,15 +258,15 @@
     }
     const title = $("chart-title");
     title.textContent =
-      `${WORDS[view()].soFar} after ${n} payments: ${money(paid)} in value when paid, or ${money(real)} in today's value, against a loan of ${money(principal)}.`;
+      `${WORDS[view()].soFar} after ${n} payments: ${money(paid)} in nominal value, or ${money(real)} in PV, against a loan of ${money(principal)}.`;
     svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
     const party = view();
     $("chart-note").textContent = isEven(result.roi)
-      ? `The line for today's value ends level with the ${WORDS[party].amount.toLowerCase()}.`
-      : `The line for today's value ${real < principal ? "stops short of" : "ends above"} the ${WORDS[party].amount.toLowerCase()}. ` +
-        `That gap is the ${party}'s ${effect(gainFor(party, principal, real))}.`;
+      ? `The PV line ends level with the ${WORDS[party].amount.toLowerCase()}.`
+      : `The PV line ${real < principal ? "stops short of" : "ends above"} the ${WORDS[party].amount.toLowerCase()}. ` +
+        `That gap is the NPV, the ${party}'s ${effect(gainFor(party, principal, real))}.`;
     showTip(width);
   }
 
@@ -276,8 +276,8 @@
     if (!hovered) return;
     const p = result.rows[hovered - 1];
     tip.innerHTML = `${WORDS[view()].soFar} by payment ${p.k}` +
-      `<p><i class="k-paid"></i><strong>${money(p.paid)}</strong> value when paid</p>` +
-      `<p><i class="k-real"></i><strong>${money(p.real)}</strong> today's value</p>`;
+      `<p><i class="k-paid"></i><strong>${money(p.paid)}</strong> nominal value</p>` +
+      `<p><i class="k-real"></i><strong>${money(p.real)}</strong> PV</p>`;
     const at = xAt(p.k);
     tip.style.left = Math.max(0, at + 242 > width ? at - 242 : at + 12) + "px";
   }

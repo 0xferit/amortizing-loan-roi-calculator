@@ -117,6 +117,7 @@ input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--
 #verdict h2 { font-size: clamp(38px, 5vw, 72px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 #verdict small { display: block; margin-top: 10px; font: 600 18px/1.3 "Public Sans", system-ui, sans-serif; letter-spacing: 0; }
 #verdict p { max-width: 58ch; margin: 18px 0 0; font-size: 18px; }
+#verdict #nominal { margin-top: 4px; font-weight: 600; }
 #verdict #roi { margin-top: 10px; font-size: 16px; font-weight: 700; }
 body.stale #verdict > div, body.stale #erosion > *, body.stale #more { opacity: 0.45; }
 
@@ -143,11 +144,14 @@ body.stale #verdict > div, body.stale #erosion > *, body.stale #more { opacity: 
 /* Below the first screen */
 #more, footer { padding-inline: var(--gutter); }
 #more { padding-top: clamp(32px, 4vw, 56px); }
-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
-dt { font-weight: 600; }
-dd { margin: 4px 0 0; font: 700 clamp(22px, 2.6vw, 34px)/1.15 var(--display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
-dd.unit { color: var(--soft); font: 14px/1.5 "Public Sans", system-ui, sans-serif; letter-spacing: 0; }
-.terms { max-width: 72ch; margin: 24px 0 0; color: var(--soft); }
+.summary { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(28px, 4vw, 60px); }
+.figures { table-layout: fixed; }
+.figures th, .figures td { padding: 12px 12px 12px 0; text-align: left; vertical-align: baseline; }
+.figures thead th { position: static; font-size: 16px; }
+.figures tbody th { color: inherit; font-size: 16px; font-weight: 600; }
+.figures tbody td { font: 700 clamp(18px, 2vw, 26px)/1.2 var(--display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.figures small { display: block; margin-top: 2px; color: var(--soft); font: 14px/1.5 "Public Sans", system-ui, sans-serif; letter-spacing: 0; }
+.terms { max-width: 72ch; margin: 10px 0 0; color: var(--soft); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 72px); }
 
 #scenarios { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
@@ -184,7 +188,11 @@ summary { padding: 16px 0; font: 700 20px/1.2 var(--display); cursor: pointer; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; }
 th { color: var(--soft); font-size: 14px; vertical-align: bottom; }
-thead th { position: sticky; top: 0; background: var(--paper); }
+#schedule thead { position: sticky; top: 0; background: var(--paper); }
+#schedule th[colspan] { padding-bottom: 0; border: 0; color: inherit; }
+#schedule tr + tr > th:first-child { padding-left: 12px; text-align: right; }
+#schedule .note { margin-bottom: 10px; }
+#schedule th, #schedule td { white-space: nowrap; }
 th:first-child, td:first-child { padding-left: 0; text-align: left; }
 
 /* Methodology: headings in the margin, content beside them */
@@ -213,7 +221,7 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
 .checks td:last-child { white-space: nowrap; font-weight: 700; }
 
 @media (max-width: 860px) {
-  html { scroll-padding-top: 180px; }
+  html { scroll-padding-top: 210px; }
   main { grid-template-columns: minmax(0, 1fr); }
   /* Keep the answer in sight while the inputs below it change. */
   #ask, #answer { display: contents; }
@@ -224,10 +232,11 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   #verdict h2 { font-size: clamp(28px, 8vw, 40px); }
   #verdict small { display: inline; margin: 0; font-size: 14px; white-space: nowrap; }
   #verdict #explain { display: none; }
+  #verdict #nominal { margin: 0; font-size: 14px; }
   #verdict #roi { margin-top: 4px; font-size: 14px; }
   form { order: 3; margin: 0; padding: 24px var(--gutter) 32px; }
   #erosion { order: 4; padding: 28px var(--gutter); background: var(--field); color: var(--on-field); }
-  dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   #methodology { display: block; }
   #methodology > h2 { margin-bottom: 16px; }
@@ -243,7 +252,6 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   #methodology .steps li { padding-left: 38px; }
   .checks tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid var(--line); }
   .checks tr > * { padding: 2px 0; border: 0; text-align: left; }
-  .checks thead th { position: static; }
   .checks tr > :first-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -57,7 +57,7 @@
 
   let shown;
   function show({ yearly, values: [principal, n, r, f] }) {
-    showWords(yearly);
+    showWords();
     const ratesAt = (inflation) => yearly
       ? LoanCalc.monthlyRates(r / 100, inflation / 100)
       : { interest: r / 100, inflation: inflation / 100 };
@@ -68,10 +68,7 @@
     showErosion();
     showScenarios(f, ratesAt);
     showMethod(yearly, r, f, ratesAt(f));
-    $("pay").textContent = money(result.pay);
-    $("paid").textContent = money(result.paid);
-    $("real").textContent = money(result.real);
-    $("breakeven").textContent = percent(yearly ? LoanCalc.yearlyBreakEven(r / 100) : r / 100);
+    showFigures(yearly, r);
     drawChart();
     if ($("schedule").open) fillSchedule();
   }
@@ -86,16 +83,39 @@
     borrower: { amount: "Amount borrowed", pay: "payment made", total: "Total repaid", soFar: "Repaid", lent: "Borrowed", even: "The borrower benefits above it" },
     lender: { amount: "Amount lent", pay: "payment received", total: "Total received", soFar: "Received", lent: "Lent", even: "The lender benefits below it" },
   };
-  function showWords(yearly) {
+  function showWords() {
     const words = WORDS[view()];
     $("amount-label").textContent = words.amount;
-    $("pay-label").textContent = `${yearly ? "Monthly" : "Each"} ${words.pay}`;
-    for (const label of document.querySelectorAll(".total-label")) label.textContent = words.total;
     $("chart-heading").textContent = `${words.soFar} so far`;
-    $("breakeven-unit").textContent = `${yearly ? "per year" : "per payment period"}. ${words.even}.`;
   }
   const gainFor = (party, principal, real) => (party === "lender" ? real - principal : principal - real);
+  // What a party gains when the repayments are worth `value`, with rounding noise removed.
+  const net = (value) => (isEven(value / result.principal - 1) ? 0 : gainFor(view(), result.principal, value));
+  const netText = (value) => (net(value) === 0 ? money(0) : signed(net(value)));
+  // The lender's return when the repayments are worth `value`.
+  const roiText = (value) => {
+    const roi = value / result.principal - 1;
+    return isEven(roi) ? percent(0) : (roi < 0 ? "\u2212" : "+") + percent(Math.abs(roi));
+  };
   const effect = (gain) => (gain < 0 ? "damage" : "benefit");
+
+  // Every figure in one place, in nominal value and in PV.
+  function showFigures(yearly, r) {
+    const { principal, n, pay, paid, real, rows } = result;
+    const words = WORDS[view()];
+    const [first, last] = [money(rows[0].today), money(rows[n - 1].today)];
+    const figures = [
+      [words.amount, money(principal), money(principal)],
+      [`${yearly ? "Monthly" : "Each"} ${words.pay}`, money(pay), first === last ? first : `${first} to ${last}<small>first to last payment</small>`],
+      [words.total, money(paid), money(real)],
+      [`Net result for the ${view()}`, netText(paid), `${netText(real)}<small>NPV</small>`],
+      ["Lender's ROI", roiText(paid), roiText(real)],
+    ];
+    $("figures").innerHTML = figures.map(([name, ...values]) =>
+      `<tr><th scope="row">${name}</th>${values.map((v) => `<td>${v}</td>`).join("")}</tr>`).join("") +
+      `<tr><th scope="row">Break-even inflation</th><td colspan="2">${percent(yearly ? LoanCalc.yearlyBreakEven(r / 100) : r / 100)}` +
+      `<small>${yearly ? "per year" : "per payment period"}. ${words.even}.</small></td></tr>`;
+  }
 
   function showVerdict() {
     const { principal, paid, real, roi } = result;
@@ -109,15 +129,16 @@
       ? "No benefit, no damage"
       : `${gain < 0 ? "Damage" : "Benefit"}: ${signed(gain)}`;
     $("unit").textContent = `net present value (NPV) to the ${party}`;
+    $("nominal").textContent = `In nominal value: ${netText(paid)}`;
     $("explain").textContent = (party === "lender"
       ? `The lender hands over ${round(principal)} today and gets back ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `
       : `The borrower gets ${round(principal)} today and repays ${money(paid)} in nominal value, with a present value (PV) of ${money(real)}. `) +
       (even ? "In PV the two cancel out."
         : `That is equivalent to ${gain < 0 ? "giving away" : "being given"} ${gap} on the day of the loan.`);
-    const lenderRoi = `Lender's ROI: ${even ? "0.00%" : share(roi)}`;
+    const lenderRoi = `Lender's ROI in PV: ${even ? "0.00%" : share(roi)}`;
     $("roi").textContent = even ? lenderRoi
-      : party === "lender" ? `${lenderRoi}. Borrower's ${effect(-gain)}: ${signed(-gain)}`
-        : `${share(-roi)} of the amount borrowed. ${lenderRoi}`;
+      : party === "lender" ? `${lenderRoi}. Borrower's NPV: ${signed(-gain)}`
+        : `NPV is ${share(-roi)} of the amount borrowed. ${lenderRoi}`;
   }
 
   // One bar per payment, or evenly spaced payments when there are too many to draw.
@@ -144,7 +165,7 @@
   function showScenarios(f, ratesAt) {
     const { principal, n } = result;
     const party = view();
-    $("scenarios-note").textContent = `NPV to the ${party}`;
+    $("scenarios-note").textContent = `NPV to the ${party} at each rate. In nominal value it is ${netText(result.paid)} at every rate, because inflation does not change the payments.`;
     const step = f > 0 ? f / 2 : 1;
     const list = [0, 1, 2, 3, 4].map((i) => {
       const inflation = i * step;
@@ -174,10 +195,9 @@
   }
 
   function showMethod(yearly, r, f, { interest, inflation }) {
-    const { principal, n, pay, rows, real, roi } = result;
+    const { principal, n, pay, rows, paid, real } = result;
     const party = view();
-    const gain = isEven(roi) ? 0 : gainFor(party, principal, real);
-    const [from, take] = party === "lender" ? [real, principal] : [principal, real];
+    const difference = (value) => (party === "lender" ? [value, principal] : [principal, value]).map(money).join(" − ");
     const growth = plain(1 + inflation);
 
     $("m-rates-why").textContent = yearly
@@ -192,13 +212,16 @@
     setFormula("m-payment", interest === 0
       ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, nominal value`
       : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, nominal value`);
-    const step = (p) => `PV of payment ${p.k} = ${money(pay)} ÷ ${growth}^{${p.k}} = ${money(p.today)}`;
+    const step = (p) => `PV of payment ${p.k} = ${money(pay)} (nominal value) ÷ ${growth}^{${p.k}} = ${money(p.today)}`;
     setFormula("m-first", step(rows[0]));
     $("m-last").hidden = n === 1;
     setFormula("m-last", step(rows[n - 1]));
     setFormula("m-sum", `PV of all repayments = ${money(real)}`);
-    setFormula("m-gain", `NPV to the ${party} = ${money(from)} − ${money(take)} = ${gain === 0 ? money(0) : signed(gain)}`);
-    setFormula("m-roi", `lender's ROI = ${money(real)} ÷ ${money(principal)} − 1 = ${roi < 0 && !isEven(roi) ? "\u2212" : isEven(roi) ? "" : "+"}${percent(Math.abs(roi))}`);
+    setFormula("m-gain", `NPV to the ${party} = ${difference(real)} = ${netText(real)}`);
+    setFormula("m-roi", `lender's ROI in PV = ${money(real)} ÷ ${money(principal)} − 1 = ${roiText(real)}`);
+    setFormula("m-sum-nominal", `nominal value of all repayments = ${n} × ${money(pay)} = ${money(paid)}`);
+    setFormula("m-gain-nominal", `nominal result for the ${party} = ${difference(paid)} = ${netText(paid)}`);
+    setFormula("m-roi-nominal", `lender's ROI in nominal value = ${money(paid)} ÷ ${money(principal)} − 1 = ${roiText(paid)}`);
     setFormula("m-even", yearly
       ? `break-even = (1 + ${rate(interest)})^{12} − 1 = ${percent(LoanCalc.yearlyBreakEven(r / 100))} per year`
       : `break-even = ${rate(interest)} per period`);
@@ -255,7 +278,7 @@
       `<line class="lent" x1="${PAD.left}" x2="${width - PAD.right}" y1="${y(principal)}" y2="${y(principal)}"/>` +
       `<polyline points="${line("paid")}" style="stroke:var(--paid)"/>` +
       `<polyline points="${line("real")}" style="stroke:var(--ink)"/>` +
-      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">${WORDS[view()].lent} (PV)</text>`;
+      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">${WORDS[view()].lent} (nominal and PV)</text>`;
     if (hovered) {
       const p = rows[hovered - 1];
       out += `<line class="cross" x1="${x(p.k)}" x2="${x(p.k)}" y1="${PAD.top}" y2="${H - PAD.bottom}"/>` +
@@ -296,7 +319,11 @@
 
   function fillSchedule() {
     $("rows").innerHTML = result.rows
-      .map((p) => `<tr>${[p.k, ...[p.pay, p.interestPart, p.balance, p.today].map(money)].map((c) => `<td>${c}</td>`).join("")}</tr>`)
+      .map((p) => {
+        const toPV = p.today / p.pay; // what one unit of money paid on that date is worth today
+        return [p.k, ...[p.pay, p.today, p.interestPart, p.interestPart * toPV, p.balance, p.balance * toPV].map(money)];
+      })
+      .map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`)
       .join("");
   }
 

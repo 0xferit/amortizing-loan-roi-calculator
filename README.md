@@ -1,6 +1,6 @@
 # amortizing-loan-roi-calculator
 
-Shows how good or bad a loan is by putting a number on the benefit or damage once inflation is counted. The result can be viewed from the borrower's side or the lender's. Every payment is converted to present value (PV), using expected inflation as the discount rate, and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. The benefit or damage is the net present value (NPV). Every amount on the page is marked as PV or nominal value. A handy calculator for those who want to snipe loans.
+Shows how good or bad a loan is by putting a number on the benefit or damage once inflation is counted. The result can be viewed from the borrower's side or the lender's. Every payment is converted to present value (PV), using expected inflation as the discount rate, and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. The benefit or damage is the net present value (NPV). Every amount on the page is given in both nominal value and PV. A handy calculator for those who want to snipe loans.
 
 ## Use
 

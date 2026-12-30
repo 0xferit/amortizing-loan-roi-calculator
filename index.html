@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
   <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
-  <link rel="stylesheet" href="styles.css?v=d528b9c4">
+  <link rel="stylesheet" href="styles.css?v=aef0ac0c">
 </head>
 <body>
   <main>
@@ -55,6 +55,7 @@
         </fieldset>
         <div aria-live="polite">
           <h2><span id="headline"></span> <small id="unit"></small></h2>
+          <p id="nominal"></p>
           <p id="explain"></p>
           <p id="roi"></p>
         </div>
@@ -72,13 +73,13 @@
   </main>
 
   <div id="more">
-    <dl>
-      <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">nominal value</dd></div>
-      <div><dt class="total-label"></dt><dd id="paid"></dd><dd class="unit">nominal value</dd></div>
-      <div><dt class="total-label"></dt><dd id="real"></dd><dd class="unit">present value (PV)</dd></div>
-      <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
-    </dl>
+    <div class="summary">
+    <table class="figures">
+      <thead><tr><td></td><th scope="col">Nominal value</th><th scope="col">Present value (PV)</th></tr></thead>
+      <tbody id="figures"></tbody>
+    </table>
     <p class="terms"><strong>Present value (PV)</strong> is what an amount is worth on the day of the loan, after allowing for expected inflation. <strong>Nominal value</strong> is the amount that actually changes hands on the payment date. <strong>Net present value (NPV)</strong> is the PV of everything one side receives minus the PV of everything it pays: the benefit or damage.</p>
+    </div>
 
     <div class="pair">
       <section>
@@ -104,9 +105,13 @@
   <footer>
     <details id="schedule">
       <summary>See every payment</summary>
+      <p class="note">The PV columns convert each amount from its payment date to the day of the loan.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
         <table>
-          <thead><tr><th scope="col">No.</th><th scope="col">Payment, nominal</th><th scope="col">Interest part, nominal</th><th scope="col">Still owed, nominal</th><th scope="col">Payment, PV</th></tr></thead>
+          <thead>
+            <tr><th scope="col" rowspan="2">No.</th><th scope="colgroup" colspan="2">Payment</th><th scope="colgroup" colspan="2">Interest part</th><th scope="colgroup" colspan="2">Still owed</th></tr>
+            <tr><th scope="col">Nominal</th><th scope="col">PV</th><th scope="col">Nominal</th><th scope="col">PV</th><th scope="col">Nominal</th><th scope="col">PV</th></tr>
+          </thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -143,6 +148,10 @@
           <p class="formula" id="m-sum"></p>
           <p class="formula" id="m-gain"></p>
           <p class="formula" id="m-roi"></p>
+          <p>In nominal value, the same comparison leaves inflation out:</p>
+          <p class="formula" id="m-sum-nominal"></p>
+          <p class="formula" id="m-gain-nominal"></p>
+          <p class="formula" id="m-roi-nominal"></p>
         </li>
         <li>
           <h4>Find the break-even inflation</h4>
@@ -192,6 +201,6 @@
   </footer>
 
   <script src="calc.js?v=2b1ad45d"></script>
-  <script src="script.js?v=7992f597"></script>
+  <script src="script.js?v=e9b51c22"></script>
 </body>
 </html>

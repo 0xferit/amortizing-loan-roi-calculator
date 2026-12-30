@@ -38,8 +38,9 @@
       $(id).setAttribute("aria-invalid", String(Boolean(problems[id])));
       $(id + "-note").textContent = problems[id];
     }
+    showWords(yearly);
     const [principal, n, r, f] = FIELDS.map((id) => $(id).valueAsNumber);
-    if (!problems.amount) $("amount-note").textContent = "Today's value, as you receive it today";
+    if (!problems.amount) $("amount-note").textContent = "Paid out today, so already in today's value";
     if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(n)}`;
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
@@ -60,11 +61,9 @@
     showErosion();
     showScenarios(f, ratesAt);
     showMethod(yearly, r, f, ratesAt(f));
-    $("pay-label").textContent = yearly ? "Monthly payment" : "Each payment";
     $("pay").textContent = money(result.pay);
     $("paid").textContent = money(result.paid);
     $("real").textContent = money(result.real);
-    $("breakeven-unit").textContent = yearly ? "per year" : "per payment period";
     $("breakeven").textContent = percent(yearly ? LoanCalc.yearlyBreakEven(r / 100) : r / 100);
     drawChart();
     if ($("schedule").open) fillSchedule();
@@ -72,28 +71,47 @@
   }
 
   const isEven = (roi) => Math.abs(roi) < 0.00005;
-  // Your side of the deal: plus is a benefit, minus is damage.
   const signed = (v) => (v < 0 ? "\u2212" : "+") + money(Math.abs(v));
+
+  // The two sides of the loan. One side's benefit is always the other's damage.
+  const view = () => ($("view-lender").checked ? "lender" : "borrower");
+  // The same figures, named as each side sees them.
+  const WORDS = {
+    borrower: { amount: "Amount borrowed", pay: "payment made", total: "Total repaid", soFar: "Repaid", lent: "Borrowed", even: "The borrower benefits above it" },
+    lender: { amount: "Amount lent", pay: "payment received", total: "Total received", soFar: "Received", lent: "Lent", even: "The lender benefits below it" },
+  };
+  function showWords(yearly) {
+    const words = WORDS[view()];
+    $("amount-label").textContent = words.amount;
+    $("pay-label").textContent = `${yearly ? "Monthly" : "Each"} ${words.pay}`;
+    for (const label of document.querySelectorAll(".total-label")) label.textContent = words.total;
+    $("chart-heading").textContent = `${words.soFar} so far`;
+    $("breakeven-unit").textContent = `${yearly ? "per year" : "per payment period"}. ${words.even}.`;
+  }
+  const gainFor = (party, principal, real) => (party === "lender" ? real - principal : principal - real);
+  const effect = (gain) => (gain < 0 ? "damage" : "benefit");
 
   function showVerdict() {
     const { principal, paid, real, roi } = result;
     const even = isEven(roi);
-    const youWin = roi < 0;
-    const gap = money(Math.abs(principal - real));
-    const share = percent(Math.abs(roi));
-    document.body.dataset.side = even ? "even" : youWin ? "you" : "lender";
+    const party = view();
+    const gain = gainFor(party, principal, real);
+    const gap = money(Math.abs(gain));
+    const share = (v) => (v < 0 ? "\u2212" : "+") + percent(Math.abs(v));
+    document.body.dataset.side = even ? "even" : effect(gain);
     $("headline").textContent = even
       ? "No benefit, no damage"
-      : `${youWin ? "Benefit" : "Damage"}: ${signed(principal - real)}`;
-    $("unit").hidden = even;
-    $("explain").textContent =
-      `You get ${round(principal)} today. You repay ${money(paid)} in value when paid, which is ${money(real)} in today's value. ` +
+      : `${gain < 0 ? "Damage" : "Benefit"}: ${signed(gain)}`;
+    $("unit").textContent = even ? `to the ${party}` : `to the ${party}, in today's value`;
+    $("explain").textContent = (party === "lender"
+      ? `The lender hands over ${round(principal)} today and gets back ${money(paid)} in value when paid, which is ${money(real)} in today's value. `
+      : `The borrower gets ${round(principal)} today and repays ${money(paid)} in value when paid, which is ${money(real)} in today's value. `) +
       (even ? "In today's value the two cancel out."
-        : youWin ? `That is like being given ${gap} on the day you borrow.`
-          : `That is like paying ${gap} on the day you borrow.`);
-    $("roi").textContent = even
-      ? "Lender's ROI: 0.00%"
-      : `${share} of what you borrow. Lender's ROI: ${youWin ? "\u2212" : "+"}${share}`;
+        : `That is like ${gain < 0 ? "giving away" : "being given"} ${gap} on the day of the loan.`);
+    const lenderRoi = `Lender's ROI: ${even ? "0.00%" : share(roi)}`;
+    $("roi").textContent = even ? lenderRoi
+      : party === "lender" ? `${lenderRoi}. Borrower's ${effect(-gain)}: ${signed(-gain)}`
+        : `${share(-roi)} of the amount borrowed. ${lenderRoi}`;
   }
 
   // One bar per payment, or evenly spaced payments when there are too many to draw.
@@ -111,26 +129,27 @@
     const first = money(rows[0].today);
     const last = money(rows[n - 1].today);
     $("erosion-note").textContent = n === 1
-      ? `Your only payment is ${money(pay)} when paid, and ${first} in today's value.`
+      ? `The only payment is ${money(pay)} when paid, and ${first} in today's value.`
       : `Every payment is ${money(pay)} when paid. In today's value, the first is ${first} and the last is ${last}.` +
         (every > 1 ? ` One bar is shown for every ${every} payments.` : "");
   }
 
-  // The same loan at five inflation rates, with yours in the middle.
+  // The same loan at five inflation rates, with the one entered in the middle.
   function showScenarios(f, ratesAt) {
     const { principal, n } = result;
+    const party = view();
+    $("scenarios-note").textContent = `Benefit or damage to the ${party}, in today's value`;
     const step = f > 0 ? f / 2 : 1;
     const list = [0, 1, 2, 3, 4].map((i) => {
       const inflation = i * step;
       const { real, roi } = LoanCalc.analyse({ principal, n, ...ratesAt(inflation) });
-      return { inflation, gain: isEven(roi) ? 0 : principal - real, yours: inflation === f };
+      return { inflation, gain: isEven(roi) ? 0 : gainFor(party, principal, real), entered: inflation === f };
     });
     const largest = Math.max(...list.map((s) => Math.abs(s.gain))) || 1;
-    $("scenarios").innerHTML = list.map(({ inflation, gain, yours }) => {
+    $("scenarios").innerHTML = list.map(({ inflation, gain, entered }) => {
       const label = inflation.toLocaleString("en", { maximumFractionDigits: 2 }) + "%";
-      const side = gain < 0 ? "damage" : "benefit";
-      return `<li${yours ? ' class="yours"' : ""}><span>${label}${yours ? " (yours)" : ""}</span>` +
-        `<span class="track"><i class="${side}" style="width:${(Math.abs(gain) / largest) * 50}%"></i></span>` +
+      return `<li${entered ? ' class="entered"' : ""}><span>${label}${entered ? " (entered)" : ""}</span>` +
+        `<span class="track"><i class="${effect(gain)}" style="width:${(Math.abs(gain) / largest) * 50}%"></i></span>` +
         `<span>${gain === 0 ? money(0) : signed(gain)}</span></li>`;
     }).join("");
   }
@@ -150,12 +169,14 @@
 
   function showMethod(yearly, r, f, { interest, inflation }) {
     const { principal, n, pay, rows, real, roi } = result;
-    const gain = isEven(roi) ? 0 : principal - real;
+    const party = view();
+    const gain = isEven(roi) ? 0 : gainFor(party, principal, real);
+    const [from, take] = party === "lender" ? [real, principal] : [principal, real];
     const growth = plain(1 + inflation);
 
     $("m-rates-why").textContent = yearly
-      ? "You entered yearly rates and pay monthly. Lenders usually quote a yearly rate that is 12 times the monthly one, so interest is divided by 12 (sources 1 and 4). Yearly inflation is the total rise in prices after 12 months of compounding, so its monthly rate is the 12th root."
-      : "You entered rates per payment period, so they are used as they are.";
+      ? "The rates entered are yearly and payments are monthly. Lenders usually quote a yearly rate that is 12 times the monthly one, so interest is divided by 12 (sources 1 and 4). Yearly inflation is the total rise in prices after 12 months of compounding, so its monthly rate is the 12th root."
+      : "The rates entered are per payment period, so they are used as they are.";
     setFormula("m-interest", yearly
       ? `interest = ${rate(r / 100)} ÷ 12 = ${rate(interest)} per month`
       : `interest = ${rate(interest)} per period`);
@@ -170,7 +191,7 @@
     $("m-last").hidden = n === 1;
     setFormula("m-last", step(rows[n - 1]));
     setFormula("m-sum", `repayments in today's value = ${money(real)}`);
-    setFormula("m-gain", `${gain < 0 ? "damage" : "benefit"} = ${money(principal)} − ${money(real)} = ${gain === 0 ? money(0) : signed(gain)} in today's value`);
+    setFormula("m-gain", `${party}'s ${effect(gain)} = ${money(from)} − ${money(take)} = ${gain === 0 ? money(0) : signed(gain)} in today's value`);
     setFormula("m-roi", `lender's ROI = ${money(real)} ÷ ${money(principal)} − 1 = ${roi < 0 && !isEven(roi) ? "\u2212" : isEven(roi) ? "" : "+"}${percent(Math.abs(roi))}`);
     setFormula("m-even", yearly
       ? `break-even = (1 + ${rate(interest)})^{12} − 1 = ${percent(LoanCalc.yearlyBreakEven(r / 100))} per year`
@@ -187,8 +208,8 @@
     const checks = [
       ["Published payment, value when paid: 32,000 over 36 months at 6% a year (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
       ["Published payment, value when paid: 140,000 over 240 months at 3.6% a year (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
-      ["Your loan, value when paid: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
-      ["Your loan, today's value: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
+      ["This loan, value when paid: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
+      ["This loan, today's value: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
     ];
     $("checks").innerHTML = checks.map(([name, expected, ours, test]) =>
       `<tr><th scope="row">${name}</th><td>${money(expected)}</td><td>${money(ours)}</td>` +
@@ -228,7 +249,7 @@
       `<line class="lent" x1="${PAD.left}" x2="${width - PAD.right}" y1="${y(principal)}" y2="${y(principal)}"/>` +
       `<polyline points="${line("paid")}" style="stroke:var(--paid)"/>` +
       `<polyline points="${line("real")}" style="stroke:var(--ink)"/>` +
-      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">Borrowed (today's value)</text>`;
+      `<text class="lent-label" x="${PAD.left + 6}" y="${y(principal) - 8}">${WORDS[view()].lent} (today's value)</text>`;
     if (hovered) {
       const p = rows[hovered - 1];
       out += `<line class="cross" x1="${x(p.k)}" x2="${x(p.k)}" y1="${PAD.top}" y2="${H - PAD.bottom}"/>` +
@@ -237,14 +258,15 @@
     }
     const title = $("chart-title");
     title.textContent =
-      `After ${n} payments you have repaid ${money(paid)} in value when paid, or ${money(real)} in today's value, against ${money(principal)} borrowed.`;
+      `${WORDS[view()].soFar} after ${n} payments: ${money(paid)} in value when paid, or ${money(real)} in today's value, against a loan of ${money(principal)}.`;
     svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);
-    $("chart-note").textContent = real < principal
-      ? "The line for today's value stops short of the amount you borrowed. That gap is your benefit."
-      : "Where the line for today's value ends above the amount you borrowed, the difference is your damage.";
-    if (isEven(result.roi)) $("chart-note").textContent = "The line for today's value ends level with the amount you borrowed.";
+    const party = view();
+    $("chart-note").textContent = isEven(result.roi)
+      ? `The line for today's value ends level with the ${WORDS[party].amount.toLowerCase()}.`
+      : `The line for today's value ${real < principal ? "stops short of" : "ends above"} the ${WORDS[party].amount.toLowerCase()}. ` +
+        `That gap is the ${party}'s ${effect(gainFor(party, principal, real))}.`;
     showTip(width);
   }
 
@@ -253,7 +275,7 @@
     tip.hidden = !hovered;
     if (!hovered) return;
     const p = result.rows[hovered - 1];
-    tip.innerHTML = `Repaid by payment ${p.k}` +
+    tip.innerHTML = `${WORDS[view()].soFar} by payment ${p.k}` +
       `<p><i class="k-paid"></i><strong>${money(p.paid)}</strong> value when paid</p>` +
       `<p><i class="k-real"></i><strong>${money(p.real)}</strong> today's value</p>`;
     const at = xAt(p.k);
@@ -276,6 +298,7 @@
   function remember(yearly) {
     const q = new URLSearchParams(FIELDS.map((id) => [id, $(id).value]));
     q.set("rates", yearly ? "year" : "payment");
+    q.set("view", view());
     try { history.replaceState(null, "", "?" + q); } catch { /* not allowed in some embeds */ }
   }
 
@@ -286,12 +309,14 @@
       if (problem(id)) $(id).value = $(id).defaultValue;
     }
     if (q.get("rates") === "payment") $("basis-payment").checked = true;
+    if (q.get("view") === "lender") $("view-lender").checked = true;
   }
 
   $("form").addEventListener("input", (e) => {
     if (e.target.type === "range") $(e.target.dataset.for).value = e.target.value;
     update();
   });
+  for (const id of ["view-borrower", "view-lender"]) $(id).addEventListener("change", update);
   $("form").addEventListener("submit", (e) => e.preventDefault());
   $("schedule").addEventListener("toggle", () => { if ($("schedule").open && result) fillSchedule(); });
   const track = (e) => {

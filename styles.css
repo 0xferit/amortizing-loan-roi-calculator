@@ -19,8 +19,8 @@
   --on-field: #ffffff;
   --display: "Besley", Rockwell, Georgia, serif;
 }
-body[data-side="you"] { --field: #0b6b4f; }
-body[data-side="lender"] { --field: #a31f53; }
+body[data-side="benefit"] { --field: #0b6b4f; }
+body[data-side="damage"] { --field: #a31f53; }
 body.stale { --field: #46574f; }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -105,11 +105,19 @@ input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--
   transition: background-color 0.25s;
 }
 #verdict { padding: clamp(28px, 4vw, 52px) var(--gutter) 0 clamp(28px, 4vw, 60px); }
+.view { display: flex; align-items: center; margin-bottom: clamp(20px, 2.5vw, 32px); }
+.view legend { float: left; margin-right: 14px; font-weight: 600; }
+.view label { min-height: 0; font-weight: 600; cursor: pointer; }
+.view input { position: absolute; opacity: 0; }
+.view span { padding: 9px 20px; border: 2px solid var(--on-field); }
+.view label + label span { border-left: 0; }
+.view :checked + span { background: var(--on-field); color: var(--field); }
+.view :focus-visible + span { outline: 3px solid var(--coin); outline-offset: 3px; }
 #verdict h2 { font-size: clamp(38px, 5vw, 72px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 #verdict small { display: block; margin-top: 10px; font: 600 18px/1.3 "Public Sans", system-ui, sans-serif; letter-spacing: 0; }
 #verdict p { max-width: 58ch; margin: 18px 0 0; font-size: 18px; }
 #verdict #roi { margin-top: 10px; font-size: 16px; font-weight: 700; }
-body.stale #verdict > *, body.stale #erosion > *, body.stale #more { opacity: 0.45; }
+body.stale #verdict > div, body.stale #erosion > *, body.stale #more { opacity: 0.45; }
 
 /* The signature: each payment keeps its solid part, inflation takes the rest */
 #erosion { display: flex; flex-direction: column; justify-content: flex-end; padding: 36px var(--gutter) clamp(24px, 3vw, 40px) clamp(28px, 4vw, 60px); }
@@ -142,9 +150,9 @@ dd.unit { color: var(--soft); font: 14px/1.5 "Public Sans", system-ui, sans-seri
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 72px); }
 
 #scenarios { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
-#scenarios li { display: grid; grid-template-columns: 104px minmax(0, 1fr) minmax(96px, auto); align-items: center; gap: 12px; min-height: 40px; }
+#scenarios li { display: grid; grid-template-columns: 124px minmax(0, 1fr) minmax(96px, auto); align-items: center; gap: 12px; min-height: 40px; }
 #scenarios li > :last-child { text-align: right; }
-#scenarios .yours { font-weight: 800; }
+#scenarios .entered { font-weight: 800; }
 .track { position: relative; height: 26px; background: linear-gradient(var(--edge), var(--edge)) center / 1px 100% no-repeat; }
 .track i { position: absolute; top: 0; bottom: 0; }
 .track .benefit { left: 50%; background: var(--benefit); }
@@ -204,12 +212,14 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
 .checks td:last-child { white-space: nowrap; font-weight: 700; }
 
 @media (max-width: 860px) {
-  html { scroll-padding-top: 130px; }
+  html { scroll-padding-top: 180px; }
   main { grid-template-columns: minmax(0, 1fr); }
   /* Keep the answer in sight while the inputs below it change. */
   #ask, #answer { display: contents; }
   header { order: 1; padding: 28px var(--gutter) 20px; }
   #verdict { order: 2; position: sticky; top: 0; z-index: 1; padding: 14px var(--gutter); background: var(--field); color: var(--on-field); }
+  .view { margin-bottom: 10px; font-size: 14px; }
+  .view span { padding: 9px 16px; }
   #verdict h2 { font-size: clamp(28px, 8vw, 40px); }
   #verdict small { display: inline; margin: 0; font-size: 14px; white-space: nowrap; }
   #verdict #explain { display: none; }
@@ -227,7 +237,7 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   table, th { font-size: 13px; }
   th, td { padding: 8px 5px; }
   .field { grid-template-columns: minmax(0, 1fr) minmax(0, 126px); }
-  #scenarios li { grid-template-columns: 92px minmax(0, 1fr) auto; }
+  #scenarios li { grid-template-columns: 112px minmax(0, 1fr) auto; }
   #methodology .steps li { padding-left: 38px; }
   .checks tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid var(--line); }
   .checks tr > * { padding: 2px 0; border: 0; text-align: left; }

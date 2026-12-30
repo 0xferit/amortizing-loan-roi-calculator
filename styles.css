@@ -49,6 +49,7 @@ header p { margin: 14px 0 0; color: var(--soft); }
 
 form { display: grid; gap: 18px; margin-top: 32px; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 150px); align-items: center; column-gap: 12px; }
+.field-amount { grid-template-columns: minmax(max-content, 1fr) minmax(0, 210px); }
 .field > input[type="range"], .field > .note { grid-column: 1 / -1; }
 .field > label, legend { font-weight: 600; }
 input[type="number"] {
@@ -237,7 +238,9 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   table, th { font-size: 13px; }
   th, td { padding: 8px 5px; }
   .field { grid-template-columns: minmax(0, 1fr) minmax(0, 126px); }
-  #scenarios li { grid-template-columns: 112px minmax(0, 1fr) auto; }
+  .field-amount { grid-template-columns: minmax(max-content, 1fr) minmax(0, 190px); }
+  #scenarios li { grid-template-columns: 112px minmax(48px, 1fr) minmax(0, auto); }
+  #scenarios li > :last-child { overflow-wrap: anywhere; }
   #methodology .steps li { padding-left: 38px; }
   .checks tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid var(--line); }
   .checks tr > * { padding: 2px 0; border: 0; text-align: left; }

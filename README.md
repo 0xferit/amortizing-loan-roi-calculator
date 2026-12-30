@@ -10,9 +10,14 @@ Rates can be entered per year with monthly payments, or per payment period, whic
 
 The page explains its method step by step with the numbers entered, lists its assumptions and sources, and checks itself against published examples.
 
+## Changing the code
+
+`index.html` loads the scripts and the stylesheet with a version taken from their contents, such as `script.js?v=1a2b3c4d`. Without it, returning visitors can get a new page with old scripts from their browser's cache. After changing one of those files, run `node scripts/version.js` to update the versions. `node --test` fails if they are out of date.
+
 ## Code
 
 - `calc.js`: the loan maths, with no page code
 - `script.js`: inputs, results, chart and schedule
 - `fonts/`: Besley and Public Sans with their licences, so the page asks no other site for anything
+- `scripts/version.js`: updates the file versions in `index.html`
 - `test/`: run with `node --test` (Node 18 or later)

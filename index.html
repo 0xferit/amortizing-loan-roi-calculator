@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
   <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
-  <link rel="stylesheet" href="styles.css?v=aef0ac0c">
+  <link rel="stylesheet" href="styles.css?v=e89a5c5c">
 </head>
 <body>
   <main>
@@ -63,7 +63,8 @@
       <section id="erosion" aria-labelledby="erosion-title">
         <h2 id="erosion-title">What inflation takes from each payment</h2>
         <div id="bars" aria-hidden="true"></div>
-        <p id="erosion-note"></p>
+        <input type="range" id="walk" min="1" step="1" aria-label="Slide through the payments">
+        <p id="walk-note" aria-live="polite"></p>
         <ul class="key">
           <li><i class="full"></i>Full height: nominal value</li>
           <li><i class="solid"></i>Solid part: PV</li>
@@ -73,33 +74,36 @@
   </main>
 
   <div id="more">
-    <div class="summary">
-    <table class="figures">
-      <thead><tr><td></td><th scope="col">Nominal value</th><th scope="col">Present value (PV)</th></tr></thead>
-      <tbody id="figures"></tbody>
-    </table>
-    <p class="terms"><strong>Present value (PV)</strong> is what an amount is worth on the day of the loan, after allowing for expected inflation. <strong>Nominal value</strong> is the amount that actually changes hands on the payment date. <strong>Net present value (NPV)</strong> is the PV of everything one side receives minus the PV of everything it pays: the benefit or damage.</p>
-    </div>
-
-    <div class="pair">
-      <section>
-        <h2>If inflation turns out different</h2>
-        <p class="note" id="scenarios-note"></p>
-        <ul id="scenarios"></ul>
-      </section>
-      <section>
-        <h2 id="chart-heading"></h2>
-        <ul class="legend">
-          <li><i class="k-paid"></i>Nominal value</li>
-          <li><i class="k-real"></i>PV</li>
-        </ul>
-        <div id="plot">
-          <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
-          <div id="tip" hidden></div>
+    <section id="picture">
+      <h2 id="picture-title"></h2>
+      <div class="scale">
+        <div class="lane">
+          <p id="loan-text"></p>
+          <div class="bill"><i id="loan-bar"></i></div>
         </div>
-        <p class="note" id="chart-note"></p>
-      </section>
-    </div>
+        <div class="lane">
+          <p id="back-text"></p>
+          <div class="bill"><b id="back-nominal"></b><i id="back-pv"></i></div>
+        </div>
+        <div class="gap" id="gap-pv"><i></i><p></p></div>
+        <div class="gap" id="gap-nominal"><i></i><p></p></div>
+        <span id="mark" aria-hidden="true"></span>
+      </div>
+      <p class="terms"><strong>Nominal value</strong> is the amount that actually changes hands. <strong>Present value (PV)</strong> is what it is worth on the day of the loan, after allowing for expected inflation: the solid part of the note. <strong>Net present value (NPV)</strong> is the PV of everything one side receives minus the PV of everything it pays: the benefit or damage.</p>
+    </section>
+
+    <section id="tipping">
+      <div>
+        <h2>Where the loan tips over</h2>
+        <p id="even-text"></p>
+        <p id="what-if" aria-live="polite"></p>
+      </div>
+      <div id="plot">
+        <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
+        <input type="range" id="try" min="0" step="any" aria-label="Try another inflation rate">
+        <p class="note">Slide to try another inflation rate. At 0% the curve starts at the nominal result, because without inflation PV and nominal value are the same.</p>
+      </div>
+    </section>
   </div>
 
   <footer>
@@ -175,7 +179,7 @@
         <li>The interest rate and the payment stay fixed for the whole loan.</li>
         <li>The first payment is due one period after the loan is paid out, and all periods are equally long.</li>
         <li>Every payment is made in full and on time, with nothing repaid early.</li>
-        <li>Inflation runs at the rate entered for the whole loan. Nobody knows it in advance, so treat the result as "what if" and use the comparison above to see how much depends on it.</li>
+        <li>Inflation runs at the rate entered for the whole loan. Nobody knows it in advance, so treat the result as "what if" and use the inflation slider above to see how much depends on it.</li>
         <li>Payments are not rounded. A real lender rounds to the cent, which can change the last payment slightly.</li>
       </ul>
 
@@ -201,6 +205,6 @@
   </footer>
 
   <script src="calc.js?v=2b1ad45d"></script>
-  <script src="script.js?v=e9b51c22"></script>
+  <script src="script.js?v=f9fd9170"></script>
 </body>
 </html>

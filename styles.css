@@ -11,7 +11,6 @@
   --line: light-dark(#c3d2c6, #2b473d);
   --edge: light-dark(#6d8a7f, #6f8e82);
   --coin: light-dark(#d99a1c, #e3ab37);
-  --paid: light-dark(#a86f08, #dfa32c);
   --benefit: light-dark(#0b6b4f, #2ba37c);
   --damage: light-dark(#b0225a, #e0608f);
   --warn: light-dark(#a51d1d, #ff9a8f);
@@ -136,48 +135,72 @@ body.stale #verdict > div, body.stale #erosion > *, body.stale #more { opacity: 
   transition: transform 0.25s;
 }
 #erosion p { max-width: 64ch; margin: 14px 0 0; }
-.key, .legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
-.key li, .legend li { display: flex; align-items: center; gap: 8px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.key li { display: flex; align-items: center; gap: 8px; }
 .key i { width: 10px; height: 18px; background: rgb(255 255 255 / 0.2); outline: 1px solid rgb(255 255 255 / 0.5); }
 .key .solid { background: var(--on-field); }
+
+#bars .here::after { background: var(--coin); }
+#bars { touch-action: pan-y; }
+#walk { margin-top: 8px; }
+#walk::-webkit-slider-runnable-track { background: var(--on-field); }
+#walk::-moz-range-track { background: var(--on-field); }
+#erosion #walk-note { min-height: 4.7em; margin-top: 8px; font-variant-numeric: tabular-nums; }
 
 /* Below the first screen */
 #more, footer { padding-inline: var(--gutter); }
 #more { padding-top: clamp(32px, 4vw, 56px); }
-.summary { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(28px, 4vw, 60px); }
-.figures { table-layout: fixed; }
-.figures th, .figures td { padding: 12px 12px 12px 0; text-align: left; vertical-align: baseline; }
-.figures thead th { position: static; font-size: 16px; }
-.figures tbody th { color: inherit; font-size: 16px; font-weight: 600; }
-.figures tbody td { font: 700 clamp(18px, 2vw, 26px)/1.2 var(--display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
-.figures small { display: block; margin-top: 2px; color: var(--soft); font: 14px/1.5 "Public Sans", system-ui, sans-serif; letter-spacing: 0; }
-.terms { max-width: 72ch; margin: 10px 0 0; color: var(--soft); }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 72px); }
+.lane > p, .gap > p { margin: 0; }
+.scale strong, #what-if strong { font: 700 1.3em/1.2 var(--display); letter-spacing: -0.015em; }
+#picture > h2, #tipping h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 800; }
+.scale { position: relative; margin-top: 28px; }
+.lane > p, .gap > p { position: relative; z-index: 1; width: fit-content; max-width: 100%; padding-right: 8px; background: var(--paper); overflow-wrap: anywhere; }
+.lane + .lane { margin-top: 24px; }
+/* A banknote: solid while it holds its value, engraved lines only where inflation has worn it away */
+.bill { position: relative; height: clamp(52px, 6vw, 84px); margin-top: 8px; }
+.bill > * { position: absolute; inset: 0 auto 0 0; transition: width 0.25s; }
+.bill i { background: var(--ink); }
+.bill b { background: color-mix(in srgb, var(--ink) 12%, var(--paper)); outline: 1px solid var(--edge); outline-offset: -1px; }
+.bill i::after, .bill b::after {
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 6q12-9 24 0t24 0M0 6q12 9 24 0t24 0' fill='none' stroke='%23000'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background: var(--paper);
+  opacity: 0.28;
+  -webkit-mask: var(--waves);
+  mask: var(--waves);
+}
+.bill b::after { background: var(--ink); }
+#mark { position: absolute; top: 34px; bottom: 0; border-left: 2px dashed var(--coin); transform: translateX(-1px); transition: left 0.25s; }
+.gap { position: relative; padding-top: 22px; }
+.gap > i { position: absolute; top: 8px; height: 10px; min-width: 3px; background: var(--edge); transition: left 0.25s, width 0.25s; }
+.gap .benefit { background: var(--benefit); }
+.gap .damage { background: var(--damage); }
+.gap > p { padding-inline: 8px; text-align: center; }
+.terms { max-width: 84ch; margin: 28px 0 0; color: var(--soft); }
 
-#scenarios { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
-#scenarios li { display: grid; grid-template-columns: 124px minmax(0, 1fr) minmax(96px, auto); align-items: center; gap: 12px; min-height: 40px; }
-#scenarios li > :last-child { text-align: right; }
-#scenarios .entered { font-weight: 800; }
-.track { position: relative; height: 26px; background: linear-gradient(var(--edge), var(--edge)) center / 1px 100% no-repeat; }
-.track i { position: absolute; top: 0; bottom: 0; }
-.track .benefit { left: 50%; background: var(--benefit); }
-.track .damage { right: 50%; background: var(--damage); }
-
-.legend { margin-bottom: 12px; }
-.legend i, #tip i { flex: none; width: 18px; height: 4px; }
-.k-paid { background: var(--paid); }
-.k-real { background: var(--ink); }
-#plot { position: relative; }
-#chart { display: block; width: 100%; height: 280px; touch-action: pan-y; }
+#tipping { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 24px clamp(28px, 4vw, 60px); margin-top: clamp(48px, 6vw, 88px); }
+#tipping p { margin: 14px 0 0; }
+#what-if { min-height: 6.2em; font-variant-numeric: tabular-nums; }
+#what-if .benefit { color: var(--benefit); }
+#what-if .damage { color: var(--damage); }
+#chart { display: block; width: 100%; height: 300px; touch-action: pan-y; }
 #chart text { fill: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-#chart .lent-label { fill: var(--ink); font-weight: 600; stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
+#chart .label { fill: var(--ink); font-weight: 600; stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
 #chart .grid { stroke: var(--line); }
-#chart .lent { stroke: var(--ink); stroke-dasharray: 5 4; }
-#chart .cross { stroke: var(--edge); }
-#chart polyline { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-#chart circle { stroke: var(--paper); stroke-width: 2; }
-#tip { position: absolute; top: 0; width: 230px; padding: 10px 12px; border: 1px solid var(--edge); background: var(--paper); font-size: 14px; pointer-events: none; }
-#tip p { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; }
+#chart .zero { stroke: var(--ink); stroke-width: 1.5; }
+#chart .nominal { stroke: var(--ink); stroke-dasharray: 5 4; }
+#chart .cross { stroke: var(--coin); stroke-width: 2; }
+#chart polyline { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+#chart polygon { opacity: 0.3; }
+#chart .benefit { fill: var(--benefit); }
+#chart .damage { fill: var(--damage); }
+#chart circle { stroke: var(--ink); stroke-width: 2; }
+#chart .even { fill: var(--paper); }
+#chart .coin { fill: var(--coin); }
+/* The coin's track lines up with the plot above it: half a thumb wider at each end. */
+#try { width: calc(100% - 52px - 16px + 28px); margin: 0 0 0 38px; }
 
 /* Schedule */
 footer { padding-top: clamp(40px, 5vw, 72px); padding-bottom: 72px; }
@@ -236,8 +259,8 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   #verdict #roi { margin-top: 4px; font-size: 14px; }
   form { order: 3; margin: 0; padding: 24px var(--gutter) 32px; }
   #erosion { order: 4; padding: 28px var(--gutter); background: var(--field); color: var(--on-field); }
-  .summary { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .pair { grid-template-columns: minmax(0, 1fr); }
+  #tipping { grid-template-columns: minmax(0, 1fr); }
+  #what-if { min-height: 4.6em; }
   #methodology { display: block; }
   #methodology > h2 { margin-bottom: 16px; }
   #methodology > h3 { padding-top: 48px; }
@@ -247,8 +270,6 @@ th:first-child, td:first-child { padding-left: 0; text-align: left; }
   table, th { font-size: 13px; }
   th, td { padding: 8px 5px; }
   .field:not(.field-amount) { grid-template-columns: minmax(0, 1fr) minmax(0, 126px); }
-  #scenarios li { grid-template-columns: 112px minmax(48px, 1fr) minmax(0, auto); }
-  #scenarios li > :last-child { overflow-wrap: anywhere; }
   #methodology .steps li { padding-left: 38px; }
   .checks tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid var(--line); }
   .checks tr > * { padding: 2px 0; border: 0; text-align: left; }

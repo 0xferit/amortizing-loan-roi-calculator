@@ -5,21 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
   <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
-  <link rel="stylesheet" href="styles.css?v=6bebf724">
+  <link rel="stylesheet" href="styles.css?v=a6a13379">
 </head>
 <body>
   <main>
     <div id="ask">
       <header>
         <h1>How good or bad is this loan?</h1>
-        <p>Inflation shrinks what future payments are really worth. Enter a loan to see the exact benefit or damage to the borrower or the lender. <a href="#methodology">See how it is worked out</a></p>
+        <p>Inflation shrinks what future payments are really worth. Enter the rates and the number of payments to see the exact benefit or damage to the borrower or the lender, as a share of the loan. <a href="#methodology">See how it is worked out</a></p>
       </header>
       <form id="form" novalidate>
-        <div class="field field-amount">
-          <label for="amount" id="amount-label">Loan amount</label>
-          <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
-          <p class="note" id="amount-note"></p>
-        </div>
         <fieldset class="period">
           <legend>One payment every</legend>
           <label><input type="radio" name="period" value="week"><span>Week</span></label>
@@ -77,6 +72,7 @@
   <div id="more">
     <section id="picture">
       <h2 id="picture-title"></h2>
+      <p class="note">Example loan of <span class="example"></span>. The percentages are the same for a loan of any size.</p>
       <div class="scale">
         <div class="lane">
           <p id="loan-text"></p>
@@ -110,7 +106,7 @@
   <footer>
     <details id="schedule">
       <summary>See every payment</summary>
-      <p class="note">The PV columns convert each amount from its payment date to the day of the loan.</p>
+      <p class="note">For the example loan of <span class="example"></span>. The PV columns convert each amount from its payment date to the day of the loan.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
         <table>
           <thead>
@@ -123,7 +119,8 @@
     </details>
     <section id="methodology">
       <h2>Methodology</h2>
-      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to its present value (PV), and the total is compared with the loan amount. The difference is the net present value (NPV). Below is every step, worked through with the loan entered above.</p>
+      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to its present value (PV), and the total is compared with the loan amount. The difference is the net present value (NPV). Below is every step, worked through with the rates and payments entered above.</p>
+      <p>The amounts use an example loan of <span class="example"></span>. The size of the loan does not matter: a loan twice as big doubles every amount and leaves every percentage unchanged.</p>
       <p class="note">Figures are shown rounded but calculated in full precision, so redoing a step by hand can differ slightly in the last digits.</p>
 
       <h3>The calculation, step by step</h3>
@@ -212,6 +209,6 @@
   </footer>
 
   <script src="calc.js?v=612a1e75"></script>
-  <script src="script.js?v=5c60ca5e"></script>
+  <script src="script.js?v=f9e9f64c"></script>
 </body>
 </html>

@@ -165,9 +165,11 @@
     const bars = [...$("bars").children];
     const at = Math.min(bars.length, Math.ceil(p.k / Math.ceil(n / MOST_BARS))) - 1;
     bars.forEach((bar, i) => bar.classList.toggle("here", n > 1 && i === at));
-    $("walk-note").innerHTML = `On a loan of ${round(result.principal)}, payment ${p.k} of ${n} is <strong>${money(p.pay)}</strong> in nominal value and <strong>${money(p.today)}</strong> in PV. ` +
-      `By then, ${money(p.paid)} is ${WORDS[view()].soFar} (${money(p.real)} in PV) and ${money(p.balance)} is still owed (${money(p.balance * toPV(p))} in PV).`;
+    $("walk-note").innerHTML = `Payment ${p.k} of ${n} is <strong>${ofLoan(p.pay)}</strong> of the loan in nominal value and <strong>${ofLoan(p.today)}</strong> in PV. ` +
+      `By then, ${ofLoan(p.paid)} is ${WORDS[view()].soFar} (${ofLoan(p.real)} in PV) and ${ofLoan(p.balance)} is still owed (${ofLoan(p.balance * toPV(p))} in PV).`;
   }
+  // One payment can be a small part of the loan, so these shares get a third decimal.
+  const ofLoan = (v) => (v / result.principal).toLocaleString("en", { style: "percent", minimumFractionDigits: 3, maximumFractionDigits: 3 });
   // What one unit of money paid on the date of payment `p` is worth today.
   const toPV = (p) => p.today / p.pay;
 
@@ -336,7 +338,7 @@
   function fillSchedule() {
     $("rows").innerHTML = result.rows
       .map((p) => {
-        return [p.k, ...[p.pay, p.today, p.interestPart, p.interestPart * toPV(p), p.balance, p.balance * toPV(p)].map(money)];
+        return [p.k, ...[p.pay, p.today, p.interestPart, p.interestPart * toPV(p), p.balance, p.balance * toPV(p)].map(ofLoan)];
       })
       .map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`)
       .join("");

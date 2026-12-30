@@ -40,6 +40,8 @@
     const values = FIELDS.map((id) => $(id).valueAsNumber);
     if (!problems.amount) $("amount-note").textContent = "Paid out today, so PV and nominal value are equal";
     if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(values[1])}`;
+    if (yearly && !problems.interestRate) $("interestRate-note").textContent = "Effective annual rate, with compounding included";
+    if (yearly && !problems.inflationRate) $("inflationRate-note").textContent = "Effective annual rate: the total rise in prices over a year";
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
       if (!Number.isNaN(v)) s.value = v;
@@ -65,7 +67,7 @@
     showVerdict();
     showErosion();
     showPicture();
-    showTipping({ r, f, ratesAt, even: yearly ? LoanCalc.yearlyBreakEven(r / 100) * 100 : r, per: yearly ? "per year" : "per payment period" });
+    showTipping({ f, ratesAt, even: r, per: yearly ? "per year" : "per payment period" });
     showMethod(yearly, r, f, ratesAt(f));
     if ($("schedule").open) fillSchedule();
   }
@@ -201,10 +203,10 @@
     const growth = plain(1 + inflation);
 
     $("m-rates-why").textContent = yearly
-      ? "The rates entered are yearly and payments are monthly. Lenders usually quote a yearly rate that is 12 times the monthly one, so interest is divided by 12 (sources 1 and 4). Yearly inflation is the total rise in prices after 12 months of compounding, so its monthly rate is the 12th root."
+      ? "The rates entered are effective annual rates and payments are monthly. An effective rate is the total change after 12 months of compounding, so the rate for one month is the 12th root. Interest and inflation are treated the same way."
       : "The rates entered are per payment period, so they are used as they are.";
     setFormula("m-interest", yearly
-      ? `interest = ${rate(r / 100)} ÷ 12 = ${rate(interest)} per month`
+      ? `interest = (1 + ${rate(r / 100)})^{1/12} − 1 = ${rate(interest)} per month`
       : `interest = ${rate(interest)} per period`);
     setFormula("m-inflation", yearly
       ? `inflation = (1 + ${rate(f / 100)})^{1/12} − 1 = ${rate(inflation)} per month`
@@ -222,9 +224,7 @@
     setFormula("m-sum-nominal", `nominal value of all repayments = ${n} × ${money(pay)} = ${money(paid)}`);
     setFormula("m-gain-nominal", `nominal result for the ${party} = ${difference(paid)} = ${netText(paid)}`);
     setFormula("m-roi-nominal", `lender's ROI in nominal value = ${money(paid)} ÷ ${money(principal)} − 1 = ${roiText(paid)}`);
-    setFormula("m-even", yearly
-      ? `break-even = (1 + ${rate(interest)})^{12} − 1 = ${percent(LoanCalc.yearlyBreakEven(r / 100))} per year`
-      : `break-even = ${rate(interest)} per period`);
+    setFormula("m-even", `break-even = interest = ${rate(r / 100)} per ${yearly ? "year" : "period"}`);
 
     showChecks(inflation);
   }
@@ -235,8 +235,8 @@
     const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
     const cents = (a, b) => Math.abs(a - b) < 0.005 + 1e-9;
     const checks = [
-      ["Published payment, nominal value: 32,000 over 36 months at 6% a year (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
-      ["Published payment, nominal value: 140,000 over 240 months at 3.6% a year (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
+      ["Published payment, nominal value: 32,000 over 36 months at 0.5% a month (source 1)", 973.5, LoanCalc.payment(32000, 0.06 / 12, 36), cents],
+      ["Published payment, nominal value: 140,000 over 240 months at 0.3% a month (source 1)", 819.16, LoanCalc.payment(140000, 0.036 / 12, 240), cents],
       ["This loan, nominal value: the parts of each payment that repay debt add up to the amount borrowed", principal, rows.reduce((sum, p) => sum + p.pay - p.interestPart, 0), same],
       ["This loan, PV: adding payments one by one matches the present value formula for equal payments", LoanCalc.presentValue(pay, inflation, n), real, same],
     ];
@@ -257,20 +257,13 @@
   const PAD = { left: 52, right: 16, top: 16, bottom: 28 };
   let tipping = null;
 
-  function showTipping({ r, f, ratesAt, even, per }) {
+  function showTipping({ f, ratesAt, even, per }) {
     const { n, pay } = result;
     const most = Math.max(f, even, 2.5) * 1.6;
     tipping = { f, even, most, per, gainAt: (inflation) => net(LoanCalc.presentValue(pay, ratesAt(inflation).inflation, n)) };
     $("try").max = most;
     $("try").value = f;
-    $("even-text").textContent = `Borrower and lender come out even at ${percent(even / 100)} inflation ${per}. Above that rate the borrower benefits, below it the lender does.`;
-    // Yearly interest and yearly inflation are quoted differently, so the break-even is not the rate entered.
-    const entered = `${plain(r)}%`;
-    const monthly = `${(r / 12).toLocaleString("en", { maximumFractionDigits: 4 })}%`;
-    $("even-why").innerHTML = percent(even / 100) === percent(r / 100) ? ""
-      : `<strong>Why not ${entered}?</strong> A loan's yearly rate is 12 times its monthly rate, so this loan charges ${entered} ÷ 12 = ${monthly} a month. ` +
-        `Yearly inflation is the total rise over a year. Prices rising ${monthly} every month end the year ${percent(even / 100)} higher, which is what offsets the loan. ` +
-        "The difference comes from how the two rates are quoted, not from an extra fee.";
+    $("even-text").textContent = `Borrower and lender come out even at ${rate(even / 100)} inflation ${per}. Above that rate the borrower benefits, below it the lender does.`;
     drawTipping();
   }
 
@@ -318,11 +311,11 @@
       `<text class="label" x="${width - PAD.right}" y="${y(start) + (rising && start < 0 ? -8 : 18)}" text-anchor="end">Nominal: ${nominal}</text>` +
       `<polyline points="${path(points)}"/>` +
       `<circle class="even" cx="${x(even)}" cy="${y(0)}" r="5"/>` +
-      `<text class="label" x="${x(even) + 9}" y="${y(0) + (rising ? 18 : -9)}">Even at ${percent(even / 100)}</text>` +
+      `<text class="label" x="${x(even) + 9}" y="${y(0) + (rising ? 18 : -9)}">Even at ${rate(even / 100)}</text>` +
       `<line class="cross" x1="${x(tried)}" x2="${x(tried)}" y1="${y(gain)}" y2="${H - PAD.bottom}"/>` +
       `<circle class="coin" cx="${x(tried)}" cy="${y(gain)}" r="8"/>`;
     const title = $("chart-title");
-    title.textContent = `NPV to the ${view()} from 0% to ${compact(most)}% inflation: it starts at ${nominal}, is zero at ${percent(even / 100)} and is ${netText(result.real)} at the rate entered.`;
+    title.textContent = `NPV to the ${view()} from 0% to ${compact(most)}% inflation: it starts at ${nominal}, is zero at ${rate(even / 100)} and is ${netText(result.real)} at the rate entered.`;
     svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
     svg.innerHTML = out; // numbers and fixed text only
     svg.prepend(title);

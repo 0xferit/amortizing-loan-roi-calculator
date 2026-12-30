@@ -40,7 +40,7 @@
         </div>
         <fieldset>
           <legend>Both rates are</legend>
-          <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year, paid monthly</label>
+          <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year (effective), paid monthly</label>
           <label><input type="radio" name="basis" id="basis-payment" value="payment"> Per payment period</label>
         </fieldset>
       </form>
@@ -96,7 +96,6 @@
       <div>
         <h2>Where the loan tips over</h2>
         <p id="even-text"></p>
-        <p class="note" id="even-why"></p>
         <p id="what-if" aria-live="polite"></p>
       </div>
       <div id="plot">
@@ -133,6 +132,8 @@
           <p id="m-rates-why"></p>
           <p class="formula" id="m-interest"></p>
           <p class="formula" id="m-inflation"></p>
+          <p>Many lenders quote a nominal yearly rate instead: 12 times the monthly rate.<sup><a href="#source-4" aria-label="Source 4">4</a></sup> It leaves out compounding, so it is lower than the effective rate for the same loan. To use one here, convert it first. A quoted 7%, for example, is 7.23% effective:</p>
+          <p class="formula">effective rate = (1 + 7% ÷ 12)<sup>12</sup> − 1 = 7.23%</p>
         </li>
         <li>
           <h4>Find the size of each payment</h4>
@@ -160,7 +161,7 @@
         </li>
         <li>
           <h4>Find the break-even inflation</h4>
-          <p>When inflation per period equals interest per period, the two cancel out exactly. Above that rate, the borrower benefits. Below it, the lender does.<sup><a href="#source-3" aria-label="Source 3">3</a></sup></p>
+          <p>When inflation equals interest, the two cancel out exactly. Above that rate, the borrower benefits. Below it, the lender does.<sup><a href="#source-3" aria-label="Source 3">3</a></sup></p>
           <p class="formula" id="m-even"></p>
         </li>
       </ol>
@@ -196,7 +197,7 @@
 
       <h3>Sources</h3>
       <ol class="sources">
-        <li id="source-1">OpenStax, <cite>Principles of Finance</cite>, <a href="https://openstax.org/books/principles-finance/pages/8-3-loan-amortization" target="_blank" rel="noopener noreferrer">8.3 Loan Amortization</a>. The payment formula, dividing the yearly rate by the number of periods, and the two published examples in the checks.</li>
+        <li id="source-1">OpenStax, <cite>Principles of Finance</cite>, <a href="https://openstax.org/books/principles-finance/pages/8-3-loan-amortization" target="_blank" rel="noopener noreferrer">8.3 Loan Amortization</a>. The payment formula and the two published examples in the checks, which quote 6% and 3.6% a year as nominal rates.</li>
         <li id="source-2">Federal Reserve Bank of St. Louis, <a href="https://www.stlouisfed.org/publications/regional-economist/2022/aug/impact-inflation-wealth-transfer-effect" target="_blank" rel="noopener noreferrer">The Impact of Inflation's Wealth Transfer Effect</a> (2022). Why inflation lowers the real value of debt and helps borrowers.</li>
         <li id="source-3">Saylor Academy, <cite>Macroeconomics: Theory Through Applications</cite>, <a href="https://saylordotorg.github.io/text_macroeconomics-theory-through-applications/s20-14-the-fisher-equation-nominal-an.html" target="_blank" rel="noopener noreferrer">The Fisher Equation</a>. How interest and inflation combine, period by period.</li>
         <li id="source-4">US Consumer Financial Protection Bureau, <a href="https://www.law.cornell.edu/cfr/text/12/appendix-J_to_part_1026" target="_blank" rel="noopener noreferrer">Regulation Z, Appendix J</a>. In the US, a loan's yearly rate is the rate per period multiplied by the number of periods in a year.</li>
@@ -205,7 +206,7 @@
     </section>
   </footer>
 
-  <script src="calc.js?v=2b1ad45d"></script>
-  <script src="script.js?v=2c79f5ce"></script>
+  <script src="calc.js?v=796fd07a"></script>
+  <script src="script.js?v=bf7d0bfd"></script>
 </body>
 </html>

@@ -16,18 +16,11 @@
     return rate === 0 ? pay * n : (pay * -Math.expm1(-n * Math.log1p(rate))) / rate;
   }
 
-  // Yearly rates to rates per monthly payment. Loans quote interest as a nominal
-  // yearly rate, so it is divided by 12. Inflation compounds, so its root is taken.
+  // Effective yearly rates to rates per monthly payment. Both compound to the yearly
+  // rate over 12 months, so equal yearly rates cancel out exactly.
   function monthlyRates(yearlyInterest, yearlyInflation) {
-    return {
-      interest: yearlyInterest / MONTHS,
-      inflation: Math.expm1(Math.log1p(yearlyInflation) / MONTHS),
-    };
-  }
-
-  // Yearly inflation at which a loan with this nominal yearly rate costs nothing.
-  function yearlyBreakEven(yearlyInterest) {
-    return Math.expm1(MONTHS * Math.log1p(yearlyInterest / MONTHS));
+    const monthly = (yearly) => Math.expm1(Math.log1p(yearly) / MONTHS);
+    return { interest: monthly(yearlyInterest), inflation: monthly(yearlyInflation) };
   }
 
   // rows[k] describes payment k + 1. `roi` is the lender's gain in present value,
@@ -51,7 +44,7 @@
     return { pay, rows, paid, real, roi: real / principal - 1 };
   }
 
-  const api = { payment, presentValue, monthlyRates, yearlyBreakEven, analyse };
+  const api = { payment, presentValue, monthlyRates, analyse };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LoanCalc = api;
 })(this);

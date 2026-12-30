@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { payment, presentValue, monthlyRates, yearlyBreakEven, analyse } = require("../calc.js");
+const { payment, presentValue, monthlyRates, analyse } = require("../calc.js");
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
 
@@ -43,9 +43,17 @@ test("breaks even when inflation equals interest", () => {
   near(analyse({ principal: 5000, n: 48, interest: 0.02, inflation: 0.02 }).roi, 0);
 });
 
-test("breaks even at the yearly break-even inflation", () => {
-  const { interest, inflation } = monthlyRates(0.07, yearlyBreakEven(0.07));
-  near(analyse({ principal: 5000, n: 36, interest, inflation }).roi, 0);
+test("yearly rates are effective: 12 months compound to the rate entered", () => {
+  const { interest, inflation } = monthlyRates(0.07, 0.1);
+  near((1 + interest) ** 12, 1.07);
+  near((1 + inflation) ** 12, 1.1);
+});
+
+test("breaks even when yearly inflation equals yearly interest", () => {
+  for (const yearly of [0, 0.07, 1]) {
+    const { interest, inflation } = monthlyRates(yearly, yearly);
+    near(analyse({ principal: 5000, n: 36, interest, inflation }).roi, 0);
+  }
 });
 
 test("ROI does not depend on the amount borrowed", () => {

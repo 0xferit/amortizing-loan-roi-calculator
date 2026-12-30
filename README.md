@@ -1,6 +1,6 @@
 # amortizing-loan-roi-calculator
 
-Shows how good or bad a loan is by putting a number on the benefit or damage to the borrower once inflation is counted. Every payment is converted to today's value (present value) and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. Every amount on the page is marked as today's value or value when paid. A handy calculator for those who want to snipe loans.
+Shows how good or bad a loan is by putting a number on the benefit or damage once inflation is counted. The result can be viewed from the borrower's side or the lender's. Every payment is converted to today's value (present value) and compared with the amount borrowed, which gives the lender's return on investment (ROI). The lender's loss is the borrower's benefit, and the lender's gain is the borrower's damage. Every amount on the page is marked as today's value or value when paid. A handy calculator for those who want to snipe loans.
 
 ## Use
 
@@ -8,7 +8,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 Rates can be entered per year with monthly payments, or per payment period, which is how the first version worked. The page address keeps the numbers, so a bookmark or a shared link opens the same loan.
 
-The page explains its method step by step with the visitor's own numbers, lists its assumptions and sources, and checks itself against published examples.
+The page explains its method step by step with the numbers entered, lists its assumptions and sources, and checks itself against published examples.
 
 ## Code
 

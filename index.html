@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
-  <meta name="description" content="Work out how much a loan benefits or damages you in today's value, once inflation is counted.">
+  <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in today's value, once inflation is counted.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,11 +12,11 @@
     <div id="ask">
       <header>
         <h1>How good or bad is this loan?</h1>
-        <p>Inflation shrinks what your future payments are really worth. Enter a loan to see the exact benefit or damage to you. <a href="#methodology">See how it is worked out</a></p>
+        <p>Inflation shrinks what future payments are really worth. Enter a loan to see the exact benefit or damage to the borrower or the lender. <a href="#methodology">See how it is worked out</a></p>
       </header>
       <form id="form" novalidate>
         <div class="field">
-          <label for="amount">Amount you borrow</label>
+          <label for="amount" id="amount-label">Loan amount</label>
           <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
           <p class="note" id="amount-note"></p>
         </div>
@@ -33,9 +33,9 @@
           <p class="note" id="interestRate-note"></p>
         </div>
         <div class="field">
-          <label for="inflationRate">Inflation you expect, %</label>
+          <label for="inflationRate">Expected inflation, %</label>
           <input type="number" id="inflationRate" min="0" max="100" step="any" value="10" inputmode="decimal" aria-describedby="inflationRate-note">
-          <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Inflation you expect, %, slider">
+          <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Expected inflation, %, slider">
           <p class="note" id="inflationRate-note"></p>
         </div>
         <fieldset>
@@ -47,10 +47,17 @@
     </div>
 
     <div id="answer">
-      <section id="verdict" aria-live="polite">
-        <h2><span id="headline"></span> <small id="unit">in today's value</small></h2>
-        <p id="explain"></p>
-        <p id="roi"></p>
+      <section id="verdict">
+        <fieldset class="view">
+          <legend>View as</legend>
+          <label><input type="radio" name="view" id="view-borrower" value="borrower" checked><span>Borrower</span></label>
+          <label><input type="radio" name="view" id="view-lender" value="lender"><span>Lender</span></label>
+        </fieldset>
+        <div aria-live="polite">
+          <h2><span id="headline"></span> <small id="unit"></small></h2>
+          <p id="explain"></p>
+          <p id="roi"></p>
+        </div>
       </section>
       <section id="erosion" aria-labelledby="erosion-title">
         <h2 id="erosion-title">What inflation takes from each payment</h2>
@@ -67,20 +74,20 @@
   <div id="more">
     <dl>
       <div><dt id="pay-label"></dt><dd id="pay"></dd><dd class="unit">value when paid</dd></div>
-      <div><dt>Total you repay</dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
-      <div><dt>Total you repay</dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
+      <div><dt class="total-label"></dt><dd id="paid"></dd><dd class="unit">value when paid</dd></div>
+      <div><dt class="total-label"></dt><dd id="real"></dd><dd class="unit">today's value</dd></div>
       <div><dt>Break-even inflation</dt><dd id="breakeven"></dd><dd class="unit" id="breakeven-unit"></dd></div>
     </dl>
-    <p class="terms"><strong>Today's value</strong> is the present value, on the day you borrow. <strong>Value when paid</strong> is the amount you actually hand over on that date.</p>
+    <p class="terms"><strong>Today's value</strong> is the present value, on the day of the loan. <strong>Value when paid</strong> is the amount that actually changes hands on that date.</p>
 
     <div class="pair">
       <section>
         <h2>If inflation turns out different</h2>
-        <p class="note">Benefit or damage to you, in today's value</p>
+        <p class="note" id="scenarios-note"></p>
         <ul id="scenarios"></ul>
       </section>
       <section>
-        <h2>What you have repaid so far</h2>
+        <h2 id="chart-heading"></h2>
         <ul class="legend">
           <li><i class="k-paid"></i>Value when paid</li>
           <li><i class="k-real"></i>Today's value</li>
@@ -106,7 +113,7 @@
     </details>
     <section id="methodology">
       <h2>Methodology</h2>
-      <p>The question is what your repayments are really worth. Money paid later buys less than money today, so each payment is converted to today's value, and the total is compared with the amount you receive. Below is every step, worked through with the loan you entered.</p>
+      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to today's value, and the total is compared with the loan amount. Below is every step, worked through with the loan entered above.</p>
       <p class="note">Figures are shown rounded but calculated in full precision, so redoing a step by hand can differ slightly in the last digits.</p>
 
       <h3>The calculation, step by step</h3>
@@ -131,46 +138,47 @@
           <p class="formula" id="m-last"></p>
         </li>
         <li>
-          <h4>Add them up and compare with what you receive</h4>
-          <p>If your repayments are worth less than the amount you receive, the difference is your benefit. If they are worth more, it is your damage. The lender's return on investment (ROI) is the same difference seen from the other side.</p>
+          <h4>Add them up and compare with the loan amount</h4>
+          <p>If the repayments are worth less than the loan amount, the difference is a benefit to the borrower and damage to the lender. If they are worth more, it is the other way round. The two results are always the same size. The lender's return on investment (ROI) is the lender's result as a share of the loan amount.</p>
           <p class="formula" id="m-sum"></p>
           <p class="formula" id="m-gain"></p>
           <p class="formula" id="m-roi"></p>
         </li>
         <li>
           <h4>Find the break-even inflation</h4>
-          <p>When inflation per period equals interest per period, the two cancel out exactly. Above that rate, inflation works for you. Below it, the loan costs you.<sup><a href="#source-3" aria-label="Source 3">3</a></sup></p>
+          <p>When inflation per period equals interest per period, the two cancel out exactly. Above that rate, the borrower benefits. Below it, the lender does.<sup><a href="#source-3" aria-label="Source 3">3</a></sup></p>
           <p class="formula" id="m-even"></p>
         </li>
       </ol>
 
-      <h3>Checks you can see</h3>
-      <p>These run in your browser each time the numbers change.</p>
+      <h3>Live checks</h3>
+      <p>These run in the browser each time the numbers change.</p>
       <div class="scroll full">
         <table class="checks">
           <thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">This calculator</th><th scope="col">Result</th></tr></thead>
           <tbody id="checks"></tbody>
         </table>
       </div>
-      <p>The <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/calc.js" target="_blank" rel="noopener noreferrer">calculation code</a> and its <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/test/calc.test.js" target="_blank" rel="noopener noreferrer">automated tests</a> are public. If you find a mistake, please <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/issues" target="_blank" rel="noopener noreferrer">report it</a>.</p>
+      <p>The <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/calc.js" target="_blank" rel="noopener noreferrer">calculation code</a> and its <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/blob/main/test/calc.test.js" target="_blank" rel="noopener noreferrer">automated tests</a> are public. Found a mistake? Please <a href="https://github.com/0xferit/amortizing-loan-roi-calculator/issues" target="_blank" rel="noopener noreferrer">report it</a>.</p>
 
       <h3>What it assumes</h3>
       <ul>
         <li>The interest rate and the payment stay fixed for the whole loan.</li>
-        <li>The first payment is due one period after you borrow, and all periods are equally long.</li>
+        <li>The first payment is due one period after the loan is paid out, and all periods are equally long.</li>
         <li>Every payment is made in full and on time, with nothing repaid early.</li>
-        <li>Inflation runs at the rate you enter for the whole loan. Nobody knows it in advance, so treat the result as "what if" and use the comparison above to see how much depends on it.</li>
+        <li>Inflation runs at the rate entered for the whole loan. Nobody knows it in advance, so treat the result as "what if" and use the comparison above to see how much depends on it.</li>
         <li>Payments are not rounded. A real lender rounds to the cent, which can change the last payment slightly.</li>
       </ul>
 
       <h3>What it leaves out</h3>
       <ul>
-        <li><strong>Fees and compulsory insurance</strong> make the loan worse than shown.</li>
-        <li><strong>Tax relief on interest</strong>, where you can claim it, makes the loan better than shown.</li>
-        <li><strong>Your income.</strong> Inflation eases the burden only if what you earn, or what you bought with the loan, keeps up with prices. If your pay stands still, the payments do not get easier.</li>
-        <li><strong>What else you could do with the money.</strong> Payments are converted using inflation alone, not the return you could earn by investing.</li>
+        <li><strong>Fees and compulsory insurance</strong> make the loan worse for the borrower than shown. Fees the lender keeps make it better for the lender.</li>
+        <li><strong>Tax.</strong> Relief on interest, where it can be claimed, makes the loan better for the borrower. Tax on interest earned makes it worse for the lender.</li>
+        <li><strong>The borrower's income.</strong> Inflation eases the burden only if the borrower's earnings, or whatever the loan paid for, keep up with prices. If earnings stand still, the payments do not get easier.</li>
+        <li><strong>The lender's costs and risk.</strong> Running costs and missed payments make the loan worse for the lender than shown.</li>
+        <li><strong>Other uses of the money.</strong> Payments are converted using inflation alone, not the return either side could earn by investing.</li>
       </ul>
-      <p>This is a calculation, not financial advice. Check the figures in your loan offer before you decide.</p>
+      <p>This is a calculation, not financial advice. The figures in the loan contract are the ones that count.</p>
 
       <h3>Sources</h3>
       <ol class="sources">

@@ -65,7 +65,7 @@
     showVerdict();
     showErosion();
     showPicture();
-    showTipping({ f, ratesAt, even: yearly ? LoanCalc.yearlyBreakEven(r / 100) * 100 : r, per: yearly ? "per year" : "per payment period" });
+    showTipping({ r, f, ratesAt, even: yearly ? LoanCalc.yearlyBreakEven(r / 100) * 100 : r, per: yearly ? "per year" : "per payment period" });
     showMethod(yearly, r, f, ratesAt(f));
     if ($("schedule").open) fillSchedule();
   }
@@ -257,13 +257,20 @@
   const PAD = { left: 52, right: 16, top: 16, bottom: 28 };
   let tipping = null;
 
-  function showTipping({ f, ratesAt, even, per }) {
+  function showTipping({ r, f, ratesAt, even, per }) {
     const { n, pay } = result;
     const most = Math.max(f, even, 2.5) * 1.6;
     tipping = { f, even, most, per, gainAt: (inflation) => net(LoanCalc.presentValue(pay, ratesAt(inflation).inflation, n)) };
     $("try").max = most;
     $("try").value = f;
     $("even-text").textContent = `Borrower and lender come out even at ${percent(even / 100)} inflation ${per}. Above that rate the borrower benefits, below it the lender does.`;
+    // Yearly interest and yearly inflation are quoted differently, so the break-even is not the rate entered.
+    const entered = `${plain(r)}%`;
+    const monthly = `${(r / 12).toLocaleString("en", { maximumFractionDigits: 4 })}%`;
+    $("even-why").innerHTML = percent(even / 100) === percent(r / 100) ? ""
+      : `<strong>Why not ${entered}?</strong> A loan's yearly rate is 12 times its monthly rate, so this loan charges ${entered} ÷ 12 = ${monthly} a month. ` +
+        `Yearly inflation is the total rise over a year. Prices rising ${monthly} every month end the year ${percent(even / 100)} higher, which is what offsets the loan. ` +
+        "The difference comes from how the two rates are quoted, not from an extra fee.";
     drawTipping();
   }
 

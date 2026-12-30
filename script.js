@@ -42,6 +42,10 @@
     if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(values[1])}`;
     if (yearly && !problems.interestRate) $("interestRate-note").textContent = "Effective annual rate, with compounding included";
     if (yearly && !problems.inflationRate) $("inflationRate-note").textContent = "Effective annual rate: the total rise in prices over a year";
+    // A rate per payment looks small but adds up fast, so show what it comes to in a year.
+    const inAYear = (v) => `If payments are monthly, that is ${percent(Math.expm1(12 * Math.log1p(v / 100)))} a year`;
+    if (!yearly && !problems.interestRate) $("interestRate-note").textContent = `Charged for every payment. ${inAYear(values[2])}`;
+    if (!yearly && !problems.inflationRate) $("inflationRate-note").textContent = `Rise in prices from one payment to the next. ${inAYear(values[3])}`;
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
       if (!Number.isNaN(v)) s.value = v;
@@ -67,7 +71,7 @@
     showVerdict();
     showErosion();
     showPicture();
-    showTipping({ f, ratesAt, even: r, per: yearly ? "per year" : "per payment period" });
+    showTipping({ f, ratesAt, even: r, per: yearly ? "per year" : "from one payment to the next" });
     showMethod(yearly, r, f, ratesAt(f));
     if ($("schedule").open) fillSchedule();
   }
@@ -204,13 +208,13 @@
 
     $("m-rates-why").textContent = yearly
       ? "The rates entered are effective annual rates and payments are monthly. An effective rate is the total change after 12 months of compounding, so the rate for one month is the 12th root. Interest and inflation are treated the same way."
-      : "The rates entered are per payment period, so they are used as they are.";
+      : "The rates entered are already for the time between two payments, so they are used as they are.";
     setFormula("m-interest", yearly
       ? `interest = (1 + ${rate(r / 100)})^{1/12} − 1 = ${rate(interest)} per month`
-      : `interest = ${rate(interest)} per period`);
+      : `interest = ${rate(interest)} per payment`);
     setFormula("m-inflation", yearly
       ? `inflation = (1 + ${rate(f / 100)})^{1/12} − 1 = ${rate(inflation)} per month`
-      : `inflation = ${rate(inflation)} per period`);
+      : `inflation = ${rate(inflation)} per payment`);
     setFormula("m-payment", interest === 0
       ? `With no interest, payment = ${money(principal)} ÷ ${n} = ${money(pay)}, nominal value`
       : `payment = ${money(principal)} × ${plain(interest)} ÷ (1 − ${plain(1 + interest)}^{−${n}}) = ${money(pay)}, nominal value`);
@@ -224,7 +228,7 @@
     setFormula("m-sum-nominal", `nominal value of all repayments = ${n} × ${money(pay)} = ${money(paid)}`);
     setFormula("m-gain-nominal", `nominal result for the ${party} = ${difference(paid)} = ${netText(paid)}`);
     setFormula("m-roi-nominal", `lender's ROI in nominal value = ${money(paid)} ÷ ${money(principal)} − 1 = ${roiText(paid)}`);
-    setFormula("m-even", `break-even = interest = ${rate(r / 100)} per ${yearly ? "year" : "period"}`);
+    setFormula("m-even", `break-even = interest = ${rate(r / 100)} per ${yearly ? "year" : "payment"}`);
 
     showChecks(inflation);
   }

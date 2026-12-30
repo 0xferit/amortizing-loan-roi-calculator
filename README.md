@@ -6,7 +6,7 @@ Shows how good or bad a loan is by putting a number on the benefit or damage onc
 
 Open `index.html` in a browser. There is nothing to install or build.
 
-Rates can be entered as effective annual rates with monthly payments, or per payment period, which is how the first version worked. The page address keeps the numbers, so a bookmark or a shared link opens the same loan.
+Rates can be entered as effective annual rates with monthly payments, or as rates from one payment to the next, which is how the first version worked. The page address keeps the numbers, so a bookmark or a shared link opens the same loan.
 
 The page explains its method step by step with the numbers entered, lists its assumptions and sources, and checks itself against published examples.
 

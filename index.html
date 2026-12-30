@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
   <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
-  <link rel="stylesheet" href="styles.css?v=e89a5c5c">
+  <link rel="stylesheet" href="styles.css?v=8bf1d277">
 </head>
 <body>
   <main>
@@ -39,9 +39,11 @@
           <p class="note" id="inflationRate-note"></p>
         </div>
         <fieldset>
-          <legend>Both rates are</legend>
-          <label><input type="radio" name="basis" id="basis-year" value="year" checked> Per year (effective), paid monthly</label>
-          <label><input type="radio" name="basis" id="basis-payment" value="payment"> Per payment period</label>
+          <legend>Both rates above are for</legend>
+          <label><input type="radio" name="basis" id="basis-year" value="year" checked aria-describedby="basis-year-note"> A whole year</label>
+          <p class="note" id="basis-year-note">For loans paid back monthly.</p>
+          <label><input type="radio" name="basis" id="basis-payment" value="payment" aria-describedby="basis-payment-note"> The time between two payments</label>
+          <p class="note" id="basis-payment-note">For loans paid back weekly or quarterly, or a rate quoted per month.</p>
         </fieldset>
       </form>
     </div>
@@ -207,6 +209,6 @@
   </footer>
 
   <script src="calc.js?v=796fd07a"></script>
-  <script src="script.js?v=bf7d0bfd"></script>
+  <script src="script.js?v=f7d1a9f6"></script>
 </body>
 </html>

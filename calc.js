@@ -1,9 +1,7 @@
 // Loan maths, free of any page code so that it can be tested on its own.
-// Rates are fractions per payment period (0.07 means 7%).
+// Rates are fractions per period, the time from one payment to the next (0.07 means 7%).
 (function (root) {
   "use strict";
-
-  const MONTHS = 12;
 
   // Fixed payment that clears `principal` in `n` payments at rate `r`.
   function payment(principal, r, n) {
@@ -16,12 +14,9 @@
     return rate === 0 ? pay * n : (pay * -Math.expm1(-n * Math.log1p(rate))) / rate;
   }
 
-  // Effective yearly rates to rates per monthly payment. Both compound to the yearly
-  // rate over 12 months, so equal yearly rates cancel out exactly.
-  function monthlyRates(yearlyInterest, yearlyInflation) {
-    const monthly = (yearly) => Math.expm1(Math.log1p(yearly) / MONTHS);
-    return { interest: monthly(yearlyInterest), inflation: monthly(yearlyInflation) };
-  }
+  // Between a rate per period and the yearly rate it compounds to.
+  const annualize = (rate, perYear) => Math.expm1(perYear * Math.log1p(rate));
+  const perPeriod = (yearly, perYear) => Math.expm1(Math.log1p(yearly) / perYear);
 
   // rows[k] describes payment k + 1. `roi` is the lender's gain in present value,
   // as a fraction of the principal. It is negative when the borrower comes out ahead.
@@ -44,7 +39,7 @@
     return { pay, rows, paid, real, roi: real / principal - 1 };
   }
 
-  const api = { payment, presentValue, monthlyRates, analyse };
+  const api = { payment, presentValue, annualize, perPeriod, analyse };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LoanCalc = api;
 })(this);

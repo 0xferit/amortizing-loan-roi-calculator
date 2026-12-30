@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan ROI calculator</title>
   <meta name="description" content="Work out how much a loan benefits or damages the borrower and the lender in present value, once inflation is counted.">
-  <link rel="stylesheet" href="styles.css?v=8bf1d277">
+  <link rel="stylesheet" href="styles.css?v=a6a13379">
 </head>
 <body>
   <main>
     <div id="ask">
       <header>
         <h1>How good or bad is this loan?</h1>
-        <p>Inflation shrinks what future payments are really worth. Enter a loan to see the exact benefit or damage to the borrower or the lender. <a href="#methodology">See how it is worked out</a></p>
+        <p>Inflation shrinks what future payments are really worth. Enter the rates and the number of payments to see the exact benefit or damage to the borrower or the lender, as a share of the loan. <a href="#methodology">See how it is worked out</a></p>
       </header>
       <form id="form" novalidate>
-        <div class="field field-amount">
-          <label for="amount" id="amount-label">Loan amount</label>
-          <input type="number" id="amount" min="1" max="1000000000000" step="any" value="10000" inputmode="decimal" aria-describedby="amount-note">
-          <p class="note" id="amount-note"></p>
-        </div>
+        <fieldset class="period">
+          <legend>One payment every</legend>
+          <label><input type="radio" name="period" value="week"><span>Week</span></label>
+          <label><input type="radio" name="period" value="month" checked><span>Month</span></label>
+          <label><input type="radio" name="period" value="year"><span>Year</span></label>
+        </fieldset>
         <div class="field">
           <label for="periods">Number of payments</label>
           <input type="number" id="periods" min="1" max="1000" step="1" value="36" inputmode="numeric" aria-describedby="periods-note">
@@ -27,24 +28,17 @@
           <p class="note" id="periods-note"></p>
         </div>
         <div class="field">
-          <label for="interestRate">Interest rate, %</label>
-          <input type="number" id="interestRate" min="0" max="100" step="any" value="7" inputmode="decimal" aria-describedby="interestRate-note">
-          <input type="range" data-for="interestRate" min="0" max="30" step="0.1" aria-label="Interest rate, %, slider">
+          <label for="interestRate">Interest rate per <span class="period-name">month</span>,&nbsp;%</label>
+          <input type="number" id="interestRate" min="0" max="100" step="any" value="0.6" inputmode="decimal" aria-describedby="interestRate-note">
+          <input type="range" data-for="interestRate" min="0" max="4" step="0.01" aria-label="Interest rate, %, slider">
           <p class="note" id="interestRate-note"></p>
         </div>
         <div class="field">
-          <label for="inflationRate">Expected inflation, %</label>
-          <input type="number" id="inflationRate" min="0" max="100" step="any" value="10" inputmode="decimal" aria-describedby="inflationRate-note">
-          <input type="range" data-for="inflationRate" min="0" max="30" step="0.1" aria-label="Expected inflation, %, slider">
+          <label for="inflationRate">Expected inflation per <span class="period-name">month</span>,&nbsp;%</label>
+          <input type="number" id="inflationRate" min="0" max="100" step="any" value="0.8" inputmode="decimal" aria-describedby="inflationRate-note">
+          <input type="range" data-for="inflationRate" min="0" max="4" step="0.01" aria-label="Expected inflation, %, slider">
           <p class="note" id="inflationRate-note"></p>
         </div>
-        <fieldset>
-          <legend>Both rates above are for</legend>
-          <label><input type="radio" name="basis" id="basis-year" value="year" checked aria-describedby="basis-year-note"> A whole year</label>
-          <p class="note" id="basis-year-note">For loans paid back monthly.</p>
-          <label><input type="radio" name="basis" id="basis-payment" value="payment" aria-describedby="basis-payment-note"> The time between two payments</label>
-          <p class="note" id="basis-payment-note">For loans paid back weekly or quarterly, or a rate quoted per month.</p>
-        </fieldset>
       </form>
     </div>
 
@@ -78,6 +72,7 @@
   <div id="more">
     <section id="picture">
       <h2 id="picture-title"></h2>
+      <p class="note">Example loan of <span class="example"></span>. The percentages are the same for a loan of any size.</p>
       <div class="scale">
         <div class="lane">
           <p id="loan-text"></p>
@@ -111,7 +106,7 @@
   <footer>
     <details id="schedule">
       <summary>See every payment</summary>
-      <p class="note">The PV columns convert each amount from its payment date to the day of the loan.</p>
+      <p class="note">For the example loan of <span class="example"></span>. The PV columns convert each amount from its payment date to the day of the loan.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Payment schedule">
         <table>
           <thead>
@@ -124,18 +119,23 @@
     </details>
     <section id="methodology">
       <h2>Methodology</h2>
-      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to its present value (PV), and the total is compared with the loan amount. The difference is the net present value (NPV). Below is every step, worked through with the loan entered above.</p>
+      <p>The question is what the repayments are really worth. Money paid later buys less than money today, so each payment is converted to its present value (PV), and the total is compared with the loan amount. The difference is the net present value (NPV). Below is every step, worked through with the rates and payments entered above.</p>
+      <p>The amounts use an example loan of <span class="example"></span>. The size of the loan does not matter: a loan twice as big doubles every amount and leaves every percentage unchanged.</p>
       <p class="note">Figures are shown rounded but calculated in full precision, so redoing a step by hand can differ slightly in the last digits.</p>
 
       <h3>The calculation, step by step</h3>
       <ol class="steps">
         <li>
-          <h4>Find the rates for one payment period</h4>
+          <h4>Take the rates for one period</h4>
           <p id="m-rates-why"></p>
           <p class="formula" id="m-interest"></p>
           <p class="formula" id="m-inflation"></p>
-          <p>Many lenders quote a nominal yearly rate instead: 12 times the monthly rate.<sup><a href="#source-4" aria-label="Source 4">4</a></sup> It leaves out compounding, so it is lower than the effective rate for the same loan. To use one here, convert it first. A quoted 7%, for example, is 7.23% effective:</p>
-          <p class="formula">effective rate = (1 + 7% ÷ 12)<sup>12</sup> − 1 = 7.23%</p>
+          <p>The annualized rate is what a rate per period grows to over a year, with compounding included:</p>
+          <p class="formula" id="m-annual"></p>
+          <p>To enter a yearly rate, turn it into a rate per period first. Inflation, and any interest rate that includes compounding, needs a root. For 7% a year and monthly payments:</p>
+          <p class="formula">rate per month = (1 + 7%)<sup>1/12</sup> − 1 = 0.5654%</p>
+          <p>Many lenders instead quote 12 times the monthly rate.<sup><a href="#source-4" aria-label="Source 4">4</a></sup> A rate quoted that way is simply divided:</p>
+          <p class="formula">rate per month = 7% ÷ 12 = 0.5833%</p>
         </li>
         <li>
           <h4>Find the size of each payment</h4>
@@ -208,7 +208,7 @@
     </section>
   </footer>
 
-  <script src="calc.js?v=796fd07a"></script>
-  <script src="script.js?v=f7d1a9f6"></script>
+  <script src="calc.js?v=612a1e75"></script>
+  <script src="script.js?v=f9e9f64c"></script>
 </body>
 </html>

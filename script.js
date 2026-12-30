@@ -38,10 +38,9 @@
       $(id).setAttribute("aria-invalid", String(Boolean(problems[id])));
       $(id + "-note").textContent = problems[id];
     }
-    showWords(yearly);
-    const [principal, n, r, f] = FIELDS.map((id) => $(id).valueAsNumber);
+    const values = FIELDS.map((id) => $(id).valueAsNumber);
     if (!problems.amount) $("amount-note").textContent = "Paid out today, so PV and nominal value are equal";
-    if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(n)}`;
+    if (yearly && !problems.periods) $("periods-note").textContent = `Monthly for ${duration(values[1])}`;
     for (const s of sliders) {
       const v = $(s.dataset.for).valueAsNumber;
       if (!Number.isNaN(v)) s.value = v;
@@ -49,8 +48,16 @@
 
     const bad = FIELDS.some((id) => problems[id]);
     document.body.classList.toggle("stale", bad);
-    if (bad) return;
+    // While a number is invalid, keep showing the last valid loan, so that switching
+    // sides still changes the whole page together.
+    if (!bad) shown = { yearly, values };
+    if (shown) show(shown);
+    if (!bad) remember(yearly);
+  }
 
+  let shown;
+  function show({ yearly, values: [principal, n, r, f] }) {
+    showWords(yearly);
     const ratesAt = (inflation) => yearly
       ? LoanCalc.monthlyRates(r / 100, inflation / 100)
       : { interest: r / 100, inflation: inflation / 100 };
@@ -67,7 +74,6 @@
     $("breakeven").textContent = percent(yearly ? LoanCalc.yearlyBreakEven(r / 100) : r / 100);
     drawChart();
     if ($("schedule").open) fillSchedule();
-    remember(yearly);
   }
 
   const isEven = (roi) => Math.abs(roi) < 0.00005;
